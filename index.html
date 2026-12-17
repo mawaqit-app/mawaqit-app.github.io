@@ -989,7 +989,7 @@ function cDay(t){if(/بكر[ةه]|غدا|باكر/.test(t))return addDay(day,1);
 function pn(k){return P.find(x=>x.k===k).n}
 function cRun(raw){const t=raw.trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');if(!t)return;
  const md=MIDS.find(m=>t.includes(mName(m).replace(/[إأآ]/g,'ا').replace(/ى/g,'ي')));
- if(md&&/وضع|حول|شغل|خل/.test(t)||md&&t.length<12){cSave();setMode(md);return}
+ if(md&&(!cPr(t).length||/وضع/.test(t))&&(/وضع|حول|شغل|خل/.test(t)||t.length<12)){cSave();setMode(md);return}
  const ks=cPr(t),n=cNum(t),d=cDay(t);
  const OFF=/طف|اطف|وقف|سكر|قفل|الغ|شيل|بدون/.test(t),ON=/شغل|فعل|رجع|ابي منبه|حط منبه/.test(t),ADD=/زيد|ضيف|اضف|منبه ثاني|كمان|زياد/.test(t);
  if(!ks.length){cReply('ما عرفت أي صلاة تقصد. جرّب مثلًا: «طفّ العشاء الليلة» أو «الفجر بعد ربع ساعة».',false);return}
@@ -1050,13 +1050,14 @@ function showIM(){
  const wn=d=>KL(d);
  $('imL').innerHTML=PR.map(p=>{const a=IM.al&&IM.al[p.k];return `<div class="row"><span class="tx"><span class="nm">${p.n}</span><span class="sb">${!a||!a.on?'بدون منبه':(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex&&a.ex.length?' + داعم بعد '+a.ex.join('، '):'')+(a.wd&&a.wd.length?' · مطفي '+a.wd.map(wn).join('، '):'')}</span></span></div>`}).join('')+(IM.fri&&IM.fri.on?`<div class="row"><span class="tx"><span class="nm">الجمعة</span><span class="sb">قبل الصلاة بـ ${IM.fri.before} د</span></span></div>`:'')+(IM.full&&(Object.keys(IM.full.modes||{}).length||Object.keys(IM.full.mdays||{}).length)?`<div class="row"><span class="tx"><span class="nm">الأوضاع</span><span class="sb">${Object.values(IM.full.mnames||{}).join('، ')} مع أيامها</span></span></div>`:'');
  setTimeout(()=>show('imSheet'),400)}
-(async function(){const fm=location.hash.match(/#f=([\w.-]+)/),sm=location.hash.match(/#m=([\w.-]+)/),m=location.hash.match(/#s=([\w-]+)/);if(!fm&&!sm&&!m)return;
+async function impChk(){const fm=location.hash.match(/#f=([\w.-]+)/),sm=location.hash.match(/#m=([\w.-]+)/),m=location.hash.match(/#s=([\w-]+)/);if(!fm&&!sm&&!m)return;
  try{if(fm){const f=await zDec(fm[1]);if(!f||!f.al)throw 0;IM={city:f.city,custom:f.custom||null,al:f.al,fri:f.fri,full:f}}
  else if(sm){const t=sm[1].split('_'),al={};if(!C.find(c=>c.id===t[0]))throw 0;
   PR.forEach((p,i)=>{const r=(t[i+1]||'').match(/^(x?)(\d+)((?:\.\d+)*)(?:a(-?\d+))?$/);if(!r)throw 0;al[p.k]={on:!r[1],off:+r[2],ex:r[3]?r[3].slice(1).split('.').map(Number):[],adj:+(r[4]||0)}});
   const f=t.slice(6).find(x=>/^f\d+$/.test(x));IM={city:t[0],custom:null,al,fri:f?{on:true,before:+f.slice(1)}:{on:false,before:45}}}
  else IM=b64d(m[1])}catch(e){IM=null;return}
- history.replaceState(null,'',location.pathname);showIM()})();
+ history.replaceState(null,'',location.pathname);showIM()}
+impChk();addEventListener('hashchange',impChk);
 $('imOk').addEventListener('click',()=>{if(!IM)return;
  if(IM.full){FULLK.forEach(k=>{if(IM.full[k]!==undefined)S[k]=IM.full[k]});PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:true,off:0,ex:[]};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});if(!S.modes)S.modes={};if(!S.mdays)S.mdays={};if(!S.fri)S.fri={on:false,before:60}}
  else{S.city=IM.city;if(IM.custom)S.custom=IM.custom;
@@ -1066,7 +1067,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='32';
+const APPV='33';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
