@@ -1048,12 +1048,12 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;S.city=IM.city;if(IM.custo
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='29';
+const APPV='30';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
   const m=(await r.text()).match(/const APPV='(\d+)'/);
-  if(m&&m[1]!==APPV&&sessionStorage.getItem('mq.up')!==m[1]){sessionStorage.setItem('mq.up',m[1]);location.replace(location.pathname+'?v='+m[1])}
+  if(m&&m[1]!==APPV&&sessionStorage.getItem('mq.up')!==m[1]){sessionStorage.setItem('mq.up',m[1]);location.replace(location.pathname+'?v='+m[1]+location.hash)}
  }catch(e){}
 }
 chkUp();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUp()});
