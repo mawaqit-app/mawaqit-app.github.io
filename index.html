@@ -611,7 +611,7 @@ function rows(){
  rows.d=dk;rows.tmr=tmr;
  $('rowsT').textContent=tmr?'صلوات بكرة':'صلوات اليوم';
  const alOf=k=>{const nm='• '+pname(k,D),a=S.al[k];
-  if(a.on&&a.wd&&a.wd.includes(wdOf(D)))return `<span class="als"><span class="alc off">مطفي ${KL(wdOf(D))}</span></span>`;
+  if(a.on&&a.wd&&a.wd.includes(wdOf(D)))return `<span class="als"><span class="alc off">ما يرن ${tmr?'بكرة':'اليوم'}</span></span>`;
   if(a.on&&a.pause&&dk<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
   const L=Object.keys(td0).filter(l=>l.startsWith(nm+' ·')).sort((x,y)=>td0[x]<td0[y]?-1:1);
   if(!L.length)return '';
@@ -644,7 +644,7 @@ function tick(){
   if((now>T.isha)!==!!rows.tmr)rows();
   document.querySelectorAll('#rows .row[data-k]').forEach(r=>{const on=r.dataset.k===nx.k&&dkey(nx.o)===rows.d;r.classList.toggle('next',on);r.classList.toggle('past',(rows.tmr?TM:T)[r.dataset.k]<now);const g=r.querySelector('.tag');if(g)g.remove();if(on)r.querySelector('.nm').insertAdjacentHTML('beforeend','<span class="tag">القادمة</span>')});
   if(tT===null){const a=S.al[nx.k],k2=dkey(nx.o),pl=(plan(2,false)[k2]||{}),nm='• '+pname(nx.k,nx.o),ts=Object.keys(pl).filter(l=>l.startsWith(nm+' ·')).map(l=>pl[l]).sort().map(t=>t12(t).replace(/ [صم]$/,''));
-   $('hStat').innerHTML='<button type="button" id="hEdit">'+(!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'المنبه مطفي '+KL(wdOf(nx.o)):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
+   $('hStat').innerHTML='<button type="button" id="hEdit">'+(!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'ما يرن '+(dkey(nx.o)===dkey(day)?'اليوم':'بكرة'):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
  }
  const s=Math.max(0,Math.floor((nx.at-now)/1000));
  $('cH').textContent=pad(Math.floor(s/3600));$('cM').textContent=pad(Math.floor(s%3600/60));$('cS').textContent=pad(s%60);
@@ -679,7 +679,7 @@ function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
 const SC={main:'https://www.icloud.com/shortcuts/6ad5bfcbc41c406fbf29c9ce281d198e',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
-const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'كل '+WD[i].replace(/^ال/,''),LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
+const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'أيام '+WD[i],LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
 if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
@@ -746,7 +746,7 @@ function fillAct(){
  const L=Object.keys(all).filter(l=>l.startsWith(nm)||(pk==='dhuhr'&&l.startsWith('• قبل الجمعة'))).sort((x,y)=>all[x]<all[y]?-1:1);
  let why='';
  if(!a.on)why='المنبه مقفل لهذي الصلاة';
- else if(a.wd&&a.wd.includes(wdOf(D)))why='ما يرن '+wl+'، لأنه مطفي '+KL(wdOf(D));
+ else if(a.wd&&a.wd.includes(wdOf(D)))why='ما يرن '+wl+'، لأنك طافيه '+KL(wdOf(D));
  else if(a.pause&&dk<=a.pause)why='موقوف لين '+(+a.pause.slice(8))+'/'+(+a.pause.slice(5,7));
  const on=L.filter(l=>!S.skip[dk+'|'+l]).length;
  $('pAct').innerHTML=`<div class="ah"><span>المنبهات الشغّالة · ${wl}</span><span>${why?'':on+' من '+L.length}</span></div>`+(why||!L.length?`<div class="ae">${why||'ما فيه منبهات'}</div>`:L.map(l=>{const off=!!S.skip[dk+'|'+l],t=l.split(' · ').slice(1).join(' · ');
@@ -770,12 +770,12 @@ function lrn(){
   if(LS)break}
  if(!LS){el.hidden=true;return}
  const pn=LS.k==='dhuhr'&&LS.w===5?'الجمعة':P.find(x=>x.k===LS.k).n;
- el.innerHTML=`<div class="lh"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20.5h5"/></svg></span><span>لاحظت إنك تطفي منبه <b>${pn}</b> <b>${KL(LS.w)}</b> (${LS.n==2?'مرتين':LS.n+' مرات'} آخر الأسابيع).<br>تبي أطفيه ${KL(LS.w)} لحاله؟</span></div><div class="lb"><button class="btn l" type="button" id="lrnN">لا</button><button class="btn g" type="button" id="lrnY">إيه، ${KL(LS.w)}</button></div>`;
+ el.innerHTML=`<div class="lh"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20.5h5"/></svg></span><span>لاحظت إنك تطفي منبه <b>${pn}</b> <b>${KL(LS.w)}</b> (${LS.n==2?'مرتين':LS.n+' مرات'} آخر الأسابيع).<br>تبي أطفيه ${KL(LS.w)} لحاله؟</span></div><div class="lb"><button class="btn l" type="button" id="lrnN">لا</button><button class="btn g" type="button" id="lrnY">إيه، أطفيه</button></div>`;
  el.hidden=false}
 $('lrn').addEventListener('click',e=>{if(!LS)return;
  if(e.target.closest('#lrnN')){S.nos[LS.k+'|'+LS.w]=1;save();lrn();return}
  if(e.target.closest('#lrnY')){const k=LS.k,w=LS.w,a=S.al[k];a.wd=(a.wd||[]).concat(w);changed();buzz(20);
-  $('lrn').dataset.done=1;$('lrn').hidden=false;$('lrn').innerHTML=`<div class="lh"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>تم، صار منبه ${P.find(x=>x.k===k).n} مطفي ${KL(w)}. تقدر ترجعه من صفحة الصلاة.</span></div><button class="btn g" id="lrnA" type="button">طبّق على جوالي</button>`;LS=null}
+  $('lrn').dataset.done=1;$('lrn').hidden=false;$('lrn').innerHTML=`<div class="lh"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>تم، صار منبه ${P.find(x=>x.k===k).n} ما يرن ${KL(w)}. تقدر ترجعه من صفحة الصلاة.</span></div><button class="btn g" id="lrnA" type="button">طبّق على جوالي</button>`;LS=null}
  if(e.target.closest('#lrnA')){$('apBtn').click();setTimeout(()=>{delete $('lrn').dataset.done;lrn()},1500)}});
 function changed(){if(S.mode&&S.modes)S.modes[S.mode]=snap();save();rows();if(pk&&$('pSheet').classList.contains('on'))fillAct();iosGuide();friUpd();dirty();cur=null;tick()}
 $('rows').addEventListener('click',e=>{if(e.target.closest('[data-sw]'))return;const r=e.target.closest('.row[data-k]');if(r)openP(r.dataset.k)});
@@ -1048,7 +1048,7 @@ function showIM(){
  const cn=IM.city==='custom'&&IM.custom?IM.custom.n:(C.find(c=>c.id===IM.city)||C[0]).n;
  $('imS').textContent='المدينة: '+cn;
  const wn=d=>KL(d);
- $('imL').innerHTML=PR.map(p=>{const a=IM.al&&IM.al[p.k];return `<div class="row"><span class="tx"><span class="nm">${p.n}</span><span class="sb">${!a||!a.on?'بدون منبه':(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex&&a.ex.length?' + داعم بعد '+a.ex.join('، '):'')+(a.wd&&a.wd.length?' · مطفي '+a.wd.map(wn).join('، '):'')}</span></span></div>`}).join('')+(IM.fri&&IM.fri.on?`<div class="row"><span class="tx"><span class="nm">الجمعة</span><span class="sb">قبل الصلاة بـ ${IM.fri.before} د</span></span></div>`:'')+(IM.full&&(Object.keys(IM.full.modes||{}).length||Object.keys(IM.full.mdays||{}).length)?`<div class="row"><span class="tx"><span class="nm">الأوضاع</span><span class="sb">${Object.values(IM.full.mnames||{}).join('، ')} مع أيامها</span></span></div>`:'');
+ $('imL').innerHTML=PR.map(p=>{const a=IM.al&&IM.al[p.k];return `<div class="row"><span class="tx"><span class="nm">${p.n}</span><span class="sb">${!a||!a.on?'بدون منبه':(a.off?'بعد الأذان بـ '+a.off+' د':'مع الأذان')+(a.ex&&a.ex.length?' + داعم بعد '+a.ex.join('، '):'')+(a.wd&&a.wd.length?' · ما يرن أيام '+a.wd.map(d=>WD[d]).join(' و'):'')}</span></span></div>`}).join('')+(IM.fri&&IM.fri.on?`<div class="row"><span class="tx"><span class="nm">الجمعة</span><span class="sb">قبل الصلاة بـ ${IM.fri.before} د</span></span></div>`:'')+(IM.full&&(Object.keys(IM.full.modes||{}).length||Object.keys(IM.full.mdays||{}).length)?`<div class="row"><span class="tx"><span class="nm">الأوضاع</span><span class="sb">${Object.values(IM.full.mnames||{}).join('، ')} مع أيامها</span></span></div>`:'');
  setTimeout(()=>show('imSheet'),400)}
 async function impChk(){const fm=location.hash.match(/#f=([\w.-]+)/),sm=location.hash.match(/#m=([\w.-]+)/),m=location.hash.match(/#s=([\w-]+)/);if(!fm&&!sm&&!m)return;
  try{if(fm){const f=await zDec(fm[1]);if(!f||!f.al)throw 0;IM={city:f.city,custom:f.custom||null,al:f.al,fri:f.fri,full:f}}
@@ -1067,7 +1067,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='33';
+const APPV='34';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
