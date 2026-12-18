@@ -860,7 +860,7 @@ function iosGuide(){
  const st=[
   ['أضف الاختصارات الثلاثة',`<div class="scl">${add(SC.main,'مواقيت','يضبط منبهات الصلاة','#8e8e93','lay')}${add(SC.save,'MawaqitSave','يستلم إعداداتك من الموقع','#4a5fc1','file')}${add(SC.alarm,'MawaqitAlarm','منبه زيادة لليوم بس','#a68b6d','clock')}</div><ol><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
   ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
-  ['يشتغل لحاله كل ليلة',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol><div class="abtns"><a href="mawaqit-guide.html#auto" target="_blank" rel="noopener">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'سويتها ✓':'سويتها'}</button></div>`],
+  ['يشتغل لحاله كل ليلة',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol><div class="abtns"><a href="mawaqit-guide.html?v=${APPV}#auto" target="_blank" rel="noopener">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'سويتها ✓':'سويتها'}</button></div>`],
   ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
@@ -1099,7 +1099,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='38';
+const APPV='39';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
