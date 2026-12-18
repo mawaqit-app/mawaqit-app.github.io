@@ -471,7 +471,7 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p><a class="pill" href="mawaqit-guide.html" target="_blank" rel="noopener">▶ شاهد الشرح المتحرك</a></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p><a class="pill" href="mawaqit-guide.html?v=g2" target="_blank" rel="noopener">▶ شاهد الشرح المتحرك</a></div>
  <button type="button" id="iVidBtn2" hidden></button>
  <div class="grp" id="iSteps"></div>
  <p class="note">بعدها كل شي من هالصفحة: المدينة، وقت كل منبه، المنبهات الداعمة، والجمعة. وبعد أي تغيير اضغط «طبّق على جوالي». منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
@@ -860,7 +860,7 @@ function iosGuide(){
  const st=[
   ['أضف الاختصارات الثلاثة',`<div class="scl">${add(SC.main,'مواقيت','يضبط منبهات الصلاة','#8e8e93','lay')}${add(SC.save,'MawaqitSave','يستلم إعداداتك من الموقع','#4a5fc1','file')}${add(SC.alarm,'MawaqitAlarm','منبه زيادة لليوم بس','#a68b6d','clock')}</div><ol><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
   ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
-  ['يشتغل لحاله كل ليلة',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol><div class="abtns"><a href="mawaqit-guide.html?v=${APPV}#auto" target="_blank" rel="noopener">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'سويتها ✓':'سويتها'}</button></div>`],
+  ['يشتغل لحاله كل ليلة',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>الاختصارات ← <b>أتمتة</b> ← <b>+</b> ← وقت اليوم: <b>1:00 ص، يوميًا، التشغيل فورًا</b>.</li><li>أضف <b>«تشغيل الاختصار»</b> واختر «مواقيت» ← تم.</li></ol><div class="abtns"><a href="mawaqit-guide.html?v=g2#auto" target="_blank" rel="noopener">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'سويتها ✓':'سويتها'}</button></div>`],
   ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
@@ -1099,7 +1099,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='40';document.querySelectorAll('a[href="mawaqit-guide.html"]').forEach(a=>a.href='mawaqit-guide.html?v='+APPV);
+const APPV='41';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
