@@ -49,6 +49,41 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 .dots i.on{background:var(--green)}
 .cb{border:0;background:var(--green);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-family:inherit}
 .time{font-size:44px;text-align:center;direction:ltr;font-weight:300}
+
+.scene.sapp{padding:40px 0 0;gap:0;background:#f2f2f7;font-family:-apple-system,"SF Arabic","Geeza Pro",system-ui,sans-serif}
+.s-nav{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;min-height:34px;font-size:14px}
+.s-nav .s-title{font-weight:600;font-size:14.5px}
+.s-cancel,.s-next{color:#0a84ff;font-size:14px}
+.s-next{font-weight:600}
+.s-plus{margin-inline-start:auto;width:30px;height:30px;border-radius:50%;background:#e5e5ea;color:#0a84ff;display:grid;place-items:center;font-size:22px;line-height:1}
+.s-big{font-size:28px;font-weight:800;padding:2px 16px 8px}
+.s-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:0 30px 60px;color:#1d1d1f}
+.s-empty b{font-size:16px}.s-empty small{font-size:12px;color:#8e8e93;line-height:1.5}
+.s-eic{width:50px;height:50px;border-radius:14px;background:#0a84ff;display:grid;place-items:center}
+.s-eic svg,.s-ic svg,.s-tile svg{width:60%;height:60%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.s-search{margin:2px 14px 10px;background:#e3e3e8;border-radius:10px;padding:7px 10px;font-size:13px;color:#8e8e93}
+.s-grp{margin:0 14px 12px;background:#fff;border-radius:12px;overflow:hidden}
+.s-row{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:40px;font-size:13.5px;border-top:.5px solid #e5e5ea;position:relative}
+.s-row:first-child{border-top:0}
+.s-row i{margin-inline-start:auto;color:#c7c7cc;font-style:normal;font-size:16px;transform:scaleX(-1)}
+.s-ic{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;flex:none}
+.s-time{margin-inline-start:auto;background:#e5e5ea;border-radius:7px;padding:3px 8px;font-size:12.5px}
+.s-row .ck{width:16px;height:16px;fill:none;stroke:#0a84ff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;margin-inline-start:auto}
+.s-time+.ck{margin-inline-start:6px}
+.s-h{padding:4px 28px 6px;font-size:11.5px;color:#6e6e73}
+.s-tg{margin-inline-start:auto;width:38px;height:23px;border-radius:12px;background:#34c759;position:relative}
+.s-tg:after{content:"";position:absolute;top:2px;right:2px;width:19px;height:19px;border-radius:50%;background:#fff}
+.s-tg.off{background:#e5e5ea}.s-tg.off:after{right:auto;left:2px}
+.s-blank{margin:6px 14px 14px;background:#fff;border-radius:12px;padding:12px;text-align:center;color:#0a84ff;font-size:13.5px;font-weight:600}
+.s-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px}
+.s-tile{height:76px;border-radius:14px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.s-tile svg{width:24px;height:24px}
+.s-tile b{font-size:12.5px}
+.s-auto{min-height:56px}.s-auto span:not(.s-ic){display:flex;flex-direction:column}.s-auto small{font-size:11.5px;color:#8e8e93}
+.s-tabs{margin-top:auto;display:flex;justify-content:space-around;padding:6px 6px 18px;background:#f9f9f9ee;border-top:.5px solid #d1d1d6;font-size:10px;color:#8e8e93}
+.s-tabs div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.s-tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.s-tabs .on{color:#0a84ff}
 </style>
 </head>
 <body>
@@ -81,25 +116,69 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 </div>
 
 <!-- 4: automation tab -->
-<div class="scene" data-cap="٢. الأتمتة اليومية (مرة وحدة)" data-sm="الأتمتة ← + ← الوقت من اليوم" data-tap="t4">
-  <div class="bar">الأتمتة</div>
-  <div class="card"><div class="row">إنشاء أتمتة شخصية<span class="chip" id="t4">+</span></div></div>
-  <div class="card"><div class="row">الوقت من اليوم</div><div class="row">التنبيه</div><div class="row">الموقع</div></div>
+<div class="scene sapp" data-cap="٢. الأتمتة اليومية (مرة وحدة)" data-sm="يفتح تطبيق الاختصارات ← تبويب «الأتمتة» ← يضغط +" data-tap="t4">
+  <div class="s-nav"><span class="s-plus" id="t4">+</span></div>
+  <div class="s-big">الأتمتة</div>
+  <div class="s-empty"><span class="s-eic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><b>ما فيه أتمتة</b><small>خلّ الاختصارات تشتغل لحالها في وقت تحدده.</small></div>
+  <div class="s-tabs"><div class=""><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>الاختصارات</div><div class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>الأتمتة</div><div><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>المعرض</div></div>
 </div>
 
-<!-- 5: time -->
-<div class="scene" data-cap="الساعة 1:00 ص، يوميًا، تشغيل فورًا" data-sm="عشان يرتّب منبهات كل يوم لحاله" data-tap="t5">
-  <div class="bar">الوقت من اليوم</div>
-  <div class="time">1:00 AM</div>
-  <div class="card"><div class="row">التكرار<span>يوميًا</span></div><div class="row">تشغيل فورًا<span class="tg"></span></div></div>
-  <div class="btn ghost" id="t5">التالي</div>
+<!-- 5: new automation list -->
+<div class="scene sapp" data-cap="يختار «وقت اليوم»" data-sm="أول خيار في القائمة" data-tap="t5">
+  <div class="s-nav"><span class="s-cancel">إلغاء</span><span class="s-title">أتمتة جديدة</span><span></span></div>
+  <div class="s-search">بحث</div>
+  <div class="s-grp">
+    <div class="s-row" id="t5"><span class="s-ic" style="background:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>وقت اليوم<i>›</i></div>
+    <div class="s-row"><span class="s-ic" style="background:#ff9f0a"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 1M5 4 2 7M19 4l3 3"/></svg></span>المنبه<i>›</i></div>
+    <div class="s-row"><span class="s-ic" style="background:#30b0c7"><svg viewBox="0 0 24 24"><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg></span>النوم<i>›</i></div>
+    <div class="s-row"><span class="s-ic" style="background:#34c759"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>الوصول<i>›</i></div>
+    <div class="s-row"><span class="s-ic" style="background:#5e5ce6"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg></span>Wi‑Fi<i>›</i></div>
+  </div>
 </div>
 
-<!-- 6: run shortcut -->
-<div class="scene" data-cap="يختار «تشغيل الاختصار» ← مواقيت" data-sm="ويضغط تم، خلصت الأتمتة" data-tap="t6">
-  <div class="bar">الإجراء</div>
-  <div class="card"><div class="row">تشغيل الاختصار<span class="chip sel">مواقيت</span></div></div>
-  <div class="btn" id="t6">تم</div>
+<!-- 6: time of day -->
+<div class="scene sapp" data-cap="الساعة 1:00 ص، يوميًا، «التشغيل فورًا»" data-sm="يتأكد إن «التشغيل فورًا» عليه علامة ✓" data-tap="t6">
+  <div class="s-nav"><span class="s-cancel">› رجوع</span><span class="s-title">وقت اليوم</span><span class="s-next">التالي</span></div>
+  <div class="s-grp">
+    <div class="s-row">شروق الشمس</div><div class="s-row">غروب الشمس</div>
+    <div class="s-row">وقت اليوم<span class="s-time">1:00 ص</span><svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+  </div>
+  <div class="s-h">تكرار</div>
+  <div class="s-grp"><div class="s-row">يوميًا<svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div><div class="s-row">أسبوعيًا</div><div class="s-row">شهريًا</div></div>
+  <div class="s-grp"><div class="s-row">التشغيل بعد التأكيد</div><div class="s-row" id="t6">التشغيل فورًا<svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div><div class="s-row">الإشعار عند التشغيل<span class="s-tg off"></span></div></div>
+</div>
+
+<!-- 7: next -->
+<div class="scene sapp" data-cap="يضغط «التالي»" data-sm="فوق في الزاوية" data-tap="t7">
+  <div class="s-nav"><span class="s-cancel">› رجوع</span><span class="s-title">وقت اليوم</span><span class="s-next" id="t7">التالي</span></div>
+  <div class="s-grp">
+    <div class="s-row">شروق الشمس</div><div class="s-row">غروب الشمس</div>
+    <div class="s-row">وقت اليوم<span class="s-time">1:00 ص</span><svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div>
+  </div>
+  <div class="s-h">تكرار</div>
+  <div class="s-grp"><div class="s-row">يوميًا<svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div><div class="s-row">أسبوعيًا</div><div class="s-row">شهريًا</div></div>
+  <div class="s-grp"><div class="s-row">التشغيل بعد التأكيد</div><div class="s-row">التشغيل فورًا<svg class="ck" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></div><div class="s-row">الإشعار عند التشغيل<span class="s-tg off"></span></div></div>
+</div>
+
+<!-- 8: pick shortcut -->
+<div class="scene sapp" data-cap="من «اختصاراتي» يختار «مواقيت»" data-sm="ضغطة وحدة، والأتمتة تنحفظ" data-tap="t8">
+  <div class="s-nav"><span class="s-cancel">› رجوع</span><span class="s-title">وقت اليوم</span><span></span></div>
+  <div class="s-blank">أتمتة جديدة فارغة</div>
+  <div class="s-h">اختصاراتي</div>
+  <div class="s-tiles">
+    <div class="s-tile" id="t8" style="background:#8e8e93"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><b>مواقيت</b></div>
+    <div class="s-tile" style="background:#4a5fc1"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>MawaqitSave</b></div>
+    <div class="s-tile" style="background:#a68b6d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><b>MawaqitAlarm</b></div>
+  </div>
+</div>
+
+<!-- 9: done -->
+<div class="scene sapp" data-cap="خلاص، الأتمتة جاهزة ✅" data-sm="كل ليلة الساعة 1 ترتّب منبهات اليوم لحالها">
+  <div class="s-nav"><span class="s-plus">+</span></div>
+  <div class="s-big">الأتمتة</div>
+  <div class="s-h">اليوم</div>
+  <div class="s-grp"><div class="s-row s-auto"><span class="s-ic" style="background:#0a84ff"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><span><b>الساعة 1:00 ص، يوميًا</b><small>مواقيت</small></span><i>›</i></div></div>
+  <div class="s-tabs"><div class=""><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>الاختصارات</div><div class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>الأتمتة</div><div><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>المعرض</div></div>
 </div>
 
 <!-- 7: site settings -->
@@ -138,7 +217,7 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 </div></div>
 <div class="ctrl"><button class="cb" id="prev">السابق</button><div class="dots" id="dots"></div><button class="cb" id="play">إيقاف</button><button class="cb" id="next">التالي</button></div>
 <script>
-const ALL=[...document.querySelectorAll('.scene')],AUTO=location.hash==='#auto',sc=AUTO?ALL.slice(3,6):ALL,cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
+const ALL=[...document.querySelectorAll('.scene')],AUTO=location.hash==='#auto',sc=AUTO?ALL.slice(3,9):ALL,cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
 sc.forEach(()=>dots.appendChild(document.createElement('i')));
 let i=0,timer=null,playing=true,t1=null,t2=null;
 function show(n){
