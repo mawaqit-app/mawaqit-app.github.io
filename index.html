@@ -1099,7 +1099,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='39';
+const APPV='40';document.querySelectorAll('a[href="mawaqit-guide.html"]').forEach(a=>a.href='mawaqit-guide.html?v='+APPV);
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
