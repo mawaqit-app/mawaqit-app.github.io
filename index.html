@@ -610,16 +610,17 @@ function rows(){
  const c=city(),now=new Date(),tmr=now>T.isha,D=tmr?addDay(day,1):day,TT=tmr?TM:T,dk=dkey(D),td=plan(2,false)[dk]||{},td0=plan(2,true)[dk]||{};
  rows.d=dk;rows.tmr=tmr;
  $('rowsT').textContent=tmr?'صلوات بكرة':'صلوات اليوم';
- const alOf=k=>{const nm='• '+pname(k,D),a=S.al[k];
-  if(a.on&&a.wd&&a.wd.includes(wdOf(D)))return `<span class="als"><span class="alc off">ما يرن ${tmr?'بكرة':'اليوم'}</span></span>`;
-  if(a.on&&a.pause&&dk<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
-  const L=Object.keys(td0).filter(l=>l.startsWith(nm+' ·')).sort((x,y)=>td0[x]<td0[y]?-1:1);
+ const alOf=k=>{const nm='• '+pname(k,D),a=S.al[k],srt=(x,y)=>td0[x]<td0[y]?-1:1;
+  const pre=k==='dhuhr'?Object.keys(td0).filter(l=>l.startsWith('• قبل الجمعة')):[];
+  if(!pre.length&&a.on&&a.wd&&a.wd.includes(wdOf(D)))return `<span class="als"><span class="alc off">ما يرن ${tmr?'بكرة':'اليوم'}</span></span>`;
+  if(!pre.length&&a.on&&a.pause&&dk<=a.pause)return `<span class="als"><span class="alc off">موقوف لين ${+a.pause.slice(8)}/${+a.pause.slice(5,7)}</span></span>`;
+  const L=[...Object.keys(td0).filter(l=>l.startsWith(nm+' ·')),...pre].sort(srt);
   if(!L.length)return '';
   return `<span class="als"><svg class="bl" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>${L.map(l=>`<span class="alc${td[l]?'':' off'}">${t12(td0[l])}</span>`).join('')}</span>`};
  $('rows').innerHTML=P.map(p=>{
   const x=hmP(TT[p.k],c.tz),tile=`<span class="tile t-${p.k}">${svg(IC[p.k])}</span>`;
   if(p.x)return `<div class="sunl">${svg(IC[p.k])}الشروق ${x.t} ${x.a}</div>`;
-  const a=S.al[p.k],al=a.on?alOf(p.k):'';
+  const a=S.al[p.k],al=(a.on||p.k==='dhuhr')?alOf(p.k):'';
   return `<div class="row${TT[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,D)}</span>${al||`<span class="sb">${a.on?'':'بدون منبه'}</span>`}</span><span class="tm n">${x.t}<small>${x.a}</small></span></div>`}).join('');
  if(S.hist)lrn();
 }
@@ -643,8 +644,8 @@ function tick(){
   $('hAt').textContent=(nx.o===day?'':'بكرة · ')+'الأذان '+hm(nx.at,c.tz);
   if((now>T.isha)!==!!rows.tmr)rows();
   document.querySelectorAll('#rows .row[data-k]').forEach(r=>{const on=r.dataset.k===nx.k&&dkey(nx.o)===rows.d;r.classList.toggle('next',on);r.classList.toggle('past',(rows.tmr?TM:T)[r.dataset.k]<now);const g=r.querySelector('.tag');if(g)g.remove();if(on)r.querySelector('.nm').insertAdjacentHTML('beforeend','<span class="tag">القادمة</span>')});
-  if(tT===null){const a=S.al[nx.k],k2=dkey(nx.o),pl=(plan(2,false)[k2]||{}),nm='• '+pname(nx.k,nx.o),ts=Object.keys(pl).filter(l=>l.startsWith(nm+' ·')).map(l=>pl[l]).sort().map(t=>t12(t).replace(/ [صم]$/,''));
-   $('hStat').innerHTML='<button type="button" id="hEdit">'+(!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'ما يرن '+(dkey(nx.o)===dkey(day)?'اليوم':'بكرة'):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
+  if(tT===null){const a=S.al[nx.k],k2=dkey(nx.o),pl=(plan(2,false)[k2]||{}),nm='• '+pname(nx.k,nx.o),ts=Object.keys(pl).filter(l=>l.startsWith(nm+' ·')||(nx.k==='dhuhr'&&l.startsWith('• قبل الجمعة'))).map(l=>pl[l]).sort().map(t=>t12(t).replace(/ [صم]$/,''));
+   $('hStat').innerHTML='<button type="button" id="hEdit">'+(ts.length?'منبه '+ts.join(' و '):!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'ما يرن '+(dkey(nx.o)===dkey(day)?'اليوم':'بكرة'):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
  }
  const s=Math.max(0,Math.floor((nx.at-now)/1000));
  $('cH').textContent=pad(Math.floor(s/3600));$('cM').textContent=pad(Math.floor(s%3600/60));$('cS').textContent=pad(s%60);
@@ -711,7 +712,7 @@ $('apBtn').addEventListener('click',()=>{const l=addDay(day,DAYS-1);S.applied={a
 function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
 function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>+${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
 $('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB();fillP()});
-function nextFri(){let o=day;for(let i=0;i<7;i++){const d=addDay(day,i);if(isFri(d))return{o:d,t:i?calc(d.y,d.m,d.d,city()):T}}return null}
+function nextFri(){for(let i=0;i<8;i++){const d=addDay(day,i);if(isFri(d)){const t=i?calc(d.y,d.m,d.d,city()):T;if(!i&&Date.now()>+t.dhuhr)continue;return{o:d,t}}}return null}
 function friUpd(){const f=nextFri(),c=city(),tm=f?hm(new Date(+f.t.dhuhr-S.fri.before*6e4),c.tz):'';
  $('friOn').checked=S.fri.on;$('friS').textContent=S.fri.on?'قبل الأذان بـ '+S.fri.before+' د · الجمعة الجاية '+tm:'مقفل';
  $('fOffs').innerHTML=[30,45,60,90,120].map(o=>`<button type="button" data-f="${o}" aria-pressed="${S.fri.on&&S.fri.before===o}">قبل ${o} د<small class="n">${f?hm(new Date(+f.t.dhuhr-o*6e4),c.tz):''}</small></button>`).join('');
@@ -745,11 +746,11 @@ function fillAct(){
  const all=plan(2,true)[dk]||{},nm='• '+pname(pk,D)+' ·';
  const L=Object.keys(all).filter(l=>l.startsWith(nm)||(pk==='dhuhr'&&l.startsWith('• قبل الجمعة'))).sort((x,y)=>all[x]<all[y]?-1:1);
  let why='';
- if(!a.on)why='المنبه مقفل لهذي الصلاة';
+ if(!a.on)why=L.length?'منبه الأذان مقفل، ويرن منبه قبل الجمعة بس':'المنبه مقفل لهذي الصلاة';
  else if(a.wd&&a.wd.includes(wdOf(D)))why='ما يرن '+wl+'، لأنك طافيه '+KL(wdOf(D));
  else if(a.pause&&dk<=a.pause)why='موقوف لين '+(+a.pause.slice(8))+'/'+(+a.pause.slice(5,7));
  const on=L.filter(l=>!S.skip[dk+'|'+l]).length;
- $('pAct').innerHTML=`<div class="ah"><span>المنبهات الشغّالة · ${wl}</span><span>${why?'':on+' من '+L.length}</span></div>`+(why||!L.length?`<div class="ae">${why||'ما فيه منبهات'}</div>`:L.map(l=>{const off=!!S.skip[dk+'|'+l],t=l.split(' · ').slice(1).join(' · ');
+ $('pAct').innerHTML=`<div class="ah"><span>المنبهات الشغّالة · ${wl}</span><span>${L.length?on+' من '+L.length:''}</span></div>`+(!L.length?`<div class="ae">${why||'ما فيه منبهات'}</div>`:(why?`<div class="ae">${why}</div>`:'')+L.map(l=>{const off=!!S.skip[dk+'|'+l],t=l.split(' · ').slice(1).join(' · ');
   return `<label class="ar${off?' off':''}"><span class="an">${l.startsWith('• قبل الجمعة')?'قبل الجمعة · '+esc(t):esc(t)}<small>${off?'مطفي '+wl+' بس':'شغّال'}</small></span><span class="at">${t12(all[l])}</span><input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'} aria-label="${esc(t)}"></label>`}).join(''))}
 $('pAct').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;
  const d=k.slice(0,10),pk2=LK[k.slice(13).split(' · ')[0]];
@@ -963,14 +964,14 @@ function setMode(m,quiet){
  if(S.mode&&S.mode!==m)S.modes[S.mode]=snap();
  const isNew=!S.modes[m];loadMode(m);S.mode=m;S.modes[m]=snap();changed();modesUpd();buzz(15);
  if(!quiet)cReply(isNew?`صار وضع «${esc(mName(m))}» شغّال، وحفظت فيه إعداداتك الحالية. أي تعديل تسويه الحين ينحفظ فيه.`:`رجعت لوضع «${esc(mName(m))}» بإعداداته.`,true)}
-function autoMode(force){if(!S.mdays)return;const k=dkey(day);if(!force&&S.mlast===k)return;S.mlast=k;save();const id=S.mdays[wdOf(day)];if(!id||id===S.mode||!S.modes[id])return;if(S.mode)S.modes[S.mode]=snap();loadMode(id);S.mode=id;save();modesUpd()}
+function autoMode(force){if(!S.mdays)return;const k=dkey(day);if(!force&&S.mlast===k)return;S.mlast=k;save();const id=S.mdays[wdOf(day)];if(!id||id===S.mode||!S.modes[id])return;if(S.mode)S.modes[S.mode]=snap();loadMode(id);S.mode=id;save();if(window.__mReady)modesUpd()}
 $('modes').addEventListener('click',e=>{if(e.target.closest('#mEdit')){mFill();show('mSheet');return}const b=e.target.closest('[data-mode]');if(!b)return;if(S.mode===b.dataset.mode)return;cSave();setMode(b.dataset.mode)});
 function mFill(){$('mList').innerHTML=MIDS.map(m=>`<div class="mrow"><input class="mname" data-mn="${m}" value="${esc(mName(m))}" maxlength="14" aria-label="اسم الوضع"><div class="opts hsc">${[6,0,1,2,3,4,5].map(i=>`<button type="button" data-md="${m}|${i}" aria-pressed="${S.mdays[i]===m}">${SW(i)}</button>`).join('')}</div></div>`).join('')}
 $('mList').addEventListener('input',e=>{const id=e.target.dataset.mn;if(!id)return;S.mnames[id]=e.target.value.trim()||({m0:'دوام',m1:'إجازة',m2:'سفر'})[id];save();modesUpd()});
 $('mList').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;const[m,i]=b.dataset.md.split('|');
  if(S.mdays[i]===m)delete S.mdays[i];else{S.mdays[i]=m;if(!S.modes[m])S.modes[m]=snap()}
  buzz();save();mFill();modesUpd();autoMode(true);rows();dirty()});
-modesUpd();autoMode(true);
+window.__mReady=true;modesUpd();autoMode(true);rows();
 
 /* text and voice commands */
 let CU=null;
@@ -980,7 +981,7 @@ $('cRep').addEventListener('click',e=>{
  if(e.target.closest('#cUndo')&&CU){const o=JSON.parse(CU);S.al=o.al;S.fri=o.fri;S.skip=o.skip;S.mode=o.mode;S.modes=o.modes;CU=null;changed();modesUpd();cReply('رجّعتها مثل ما كانت.',false)}
  if(e.target.closest('#cAp')){$('apBtn').click();setTimeout(()=>{$('cRep').hidden=true},800)}});
 const AN={'٠':0,'١':1,'٢':2,'٣':3,'٤':4,'٥':5,'٦':6,'٧':7,'٨':8,'٩':9};
-const NW=[['ربع ساعة',15],['ربع',15],['نص ساعة',30],['نصف ساعة',30],['نص',30],['ساعة',60],['عشرين',20],['عشرين',20],['خمسة وعشرين',25],['خمسطعش',15],['خمستعش',15],['خمسة عشر',15],['خمس عشرة',15],['عشر',10],['خمس',5],['ثلاث',3],['دقيقتين',2]];
+const NW=[['ساعة ونص',90],['ساعه ونص',90],['ساعة الا ربع',45],['ساعه الا ربع',45],['ساعتين',120],['ربع ساعة',15],['ربع',15],['نص ساعة',30],['نصف ساعة',30],['نص',30],['ساعة',60],['عشرين',20],['عشرين',20],['خمسة وعشرين',25],['خمسطعش',15],['خمستعش',15],['خمسة عشر',15],['خمس عشرة',15],['عشر',10],['خمس',5],['ثلاث',3],['دقيقتين',2]];
 function cNum(t){t=t.replace(/[٠-٩]/g,d=>AN[d]);const m=t.match(/(\d{1,3})/);if(m)return +m[1];for(const[w,n]of NW)if(t.includes(w))return n;return null}
 function cPr(t){const out=[];
  if(/الكل|كل الصلوات|كلها|جميع/.test(t))return PR.map(p=>p.k);
@@ -990,6 +991,13 @@ function pn(k){return P.find(x=>x.k===k).n}
 function cRun(raw){const t=raw.trim().replace(/[إأآ]/g,'ا').replace(/ى/g,'ي');if(!t)return;
  const md=MIDS.find(m=>t.includes(mName(m).replace(/[إأآ]/g,'ا').replace(/ى/g,'ي')));
  if(md&&(!cPr(t).length||/وضع/.test(t))&&(/وضع|حول|شغل|خل/.test(t)||t.length<12)){cSave();setMode(md);return}
+ if(/قبل\s*(صلا[ةه]\s*)?(ال)?جمع|منبه\s*(ال)?جمع/.test(t)){const n=cNum(t),d=cDay(t),fo=/طف|اطف|وقف|سكر|قفل|الغ|شيل|بدون/.test(t),fn=/شغل|فعل|رجع|ابي|حط/.test(t);let msg='';cSave();
+  if(fo&&d){if(!isFri(d)){CU=null;cReply((d===day?'اليوم':'بكرة')+' مو جمعة.',false);return}S.skip[dkey(d)+'|• قبل الجمعة · '+S.fri.before+' د']=true;msg='طفيت منبه الجمعة '+(d===day?'اليوم':'بكرة')+' بس'}
+  else if(fo){S.fri.on=false;msg='قفلت منبه الجمعة'}
+  else if(n!=null&&n>0&&n<=180){S.fri={on:true,before:n};msg='منبه الجمعة: قبل الأذان بـ '+n+' د'}
+  else if(fn){S.fri.on=true;msg='شغّلت منبه الجمعة، قبل الأذان بـ '+S.fri.before+' د'}
+  else{CU=null;cReply('ما فهمت وش تبي في منبه الجمعة. جرّب: «منبه الجمعة قبل ساعة» أو «طفّ منبه الجمعة».',false);return}
+  changed();friUpd();buzz(15);$('cIn').value='';cReply('تم ✓ '+msg+'.',true);return}
  const ks=cPr(t),n=cNum(t),d=cDay(t);
  const OFF=/طف|اطف|وقف|سكر|قفل|الغ|شيل|بدون/.test(t),ON=/شغل|فعل|رجع|ابي منبه|حط منبه/.test(t),ADD=/زيد|ضيف|اضف|منبه ثاني|كمان|زياد/.test(t);
  if(!ks.length){cReply('ما عرفت أي صلاة تقصد. جرّب مثلًا: «طفّ العشاء الليلة» أو «الفجر بعد ربع ساعة».',false);return}
@@ -1067,7 +1075,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='35';
+const APPV='37';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
