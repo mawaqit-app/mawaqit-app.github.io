@@ -84,9 +84,11 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 .s-tabs div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .s-tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .s-tabs .on{color:#0a84ff}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;background:#1b2250;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:10px 16px;border-radius:12px;margin-bottom:12px}
 </style>
 </head>
 <body>
+<a class="back" id="back" href="./">› رجوع للموقع</a>
 <h1>مواقيت: وش يسوي الزائر؟</h1>
 <div class="sub">مرة وحدة بس، وبعدها كل التعديل من الموقع</div>
 <div class="cap" id="cap"></div>
@@ -217,6 +219,7 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 </div></div>
 <div class="ctrl"><button class="cb" id="prev">السابق</button><div class="dots" id="dots"></div><button class="cb" id="play">إيقاف</button><button class="cb" id="next">التالي</button></div>
 <script>
+document.getElementById('back').addEventListener('click',e=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back()}});
 const ALL=[...document.querySelectorAll('.scene')],AUTO=location.hash==='#auto',sc=AUTO?ALL.slice(3,9):ALL,cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
 sc.forEach(()=>dots.appendChild(document.createElement('i')));
 let i=0,timer=null,playing=true,t1=null,t2=null;
