@@ -138,7 +138,7 @@ h1{font-size:20px;color:var(--green);margin-bottom:4px}
 </div></div>
 <div class="ctrl"><button class="cb" id="prev">السابق</button><div class="dots" id="dots"></div><button class="cb" id="play">إيقاف</button><button class="cb" id="next">التالي</button></div>
 <script>
-const sc=[...document.querySelectorAll('.scene')],cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
+const ALL=[...document.querySelectorAll('.scene')],AUTO=location.hash==='#auto',sc=AUTO?ALL.slice(3,6):ALL,cap=document.getElementById('cap'),f=document.getElementById('finger'),scr=document.getElementById('screen'),dots=document.getElementById('dots');
 sc.forEach(()=>dots.appendChild(document.createElement('i')));
 let i=0,timer=null,playing=true,t1=null,t2=null;
 function show(n){
