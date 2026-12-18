@@ -685,7 +685,7 @@ const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
  for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
-  const DM=dayMode(di),AL=DM?DM.al:S.al,FR=DM&&DM.fri&&DM.fri.before?DM.fri:S.fri;
+  const DM=dayMode(di),AL=DM?DM.al:S.al,FR=S.fri||{};
   PR.forEach(p=>{const a=AL[p.k]||S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+(x?' · بعد '+x+' د':' · مع الأذان')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});
   if(FR.on&&isFri(di))e['• قبل الجمعة · '+FR.before+' د']=stamp(new Date(+t.dhuhr-FR.before*6e4),c.tz);
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
@@ -958,7 +958,7 @@ function snap(){const al={};PR.forEach(p=>{al[p.k]=JSON.parse(JSON.stringify(S.a
 const SW=i=>WD[i].replace(/^ال/,'');
 function daysTxt(id){const d=[0,1,2,3,4,5,6].filter(i=>S.mdays[i]===id);if(!d.length)return '';if(d.join()==='0,1,2,3,4')return 'الأحد–الخميس';if(d.join()==='5,6')return 'الجمعة والسبت';if(d.length===7)return 'كل الأيام';return d.map(SW).join('، ')}
 function modesUpd(){$('modes').innerHTML=MIDS.map(m=>{const dt=daysTxt(m);return `<button type="button" data-mode="${m}" aria-pressed="${S.mode===m}">${esc(mName(m))}<small>${dt||(S.mode===m?'شغّال':S.modes[m]?'محفوظ':'جديد')}</small></button>`}).join('')+`<button type="button" class="medit" id="mEdit" aria-label="عدّل الأوضاع"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button>`}
-function loadMode(m){const v=S.modes[m];if(v){PR.forEach(p=>{if(v.al[p.k])S.al[p.k]=JSON.parse(JSON.stringify(v.al[p.k]))});if(v.fri&&v.fri.before)S.fri=JSON.parse(JSON.stringify(v.fri))}}
+function loadMode(m){const v=S.modes[m];if(v){PR.forEach(p=>{if(v.al[p.k])S.al[p.k]=JSON.parse(JSON.stringify(v.al[p.k]))});}}
 function setMode(m,quiet){
  if(S.mode&&S.mode!==m)S.modes[S.mode]=snap();
  const isNew=!S.modes[m];loadMode(m);S.mode=m;S.modes[m]=snap();changed();modesUpd();buzz(15);
@@ -1067,7 +1067,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='34';
+const APPV='35';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
