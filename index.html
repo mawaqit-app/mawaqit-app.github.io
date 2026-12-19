@@ -471,7 +471,7 @@ details.grp summary::-webkit-details-marker{display:none}
 
 <div class="sheet" id="gSheet" role="dialog" aria-modal="true" aria-labelledby="gT">
  <div class="grab"></div>
- <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p><a class="pill" href="mawaqit-guide.html?v=g5">▶ شاهد الشرح المتحرك</a></div>
+ <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg></span><h3 id="gT">ربط منبهات الساعة</h3><p>٤ خطوات، مرة وحدة بالعمر</p><a class="pill" href="mawaqit-guide.html?v=g6">▶ شاهد الشرح المتحرك</a></div>
  <button type="button" id="iVidBtn2" hidden></button>
  <div class="grp" id="iSteps"></div>
  <p class="note">بعدها كل شي من هالصفحة: المدينة، وقت كل منبه، المنبهات الداعمة، والجمعة. وبعد أي تغيير اضغط «طبّق على جوالي». منبه الآيفون يرن على الصامت، لكن ما يرن إذا الجوال طافي تمامًا.</p>
@@ -567,7 +567,7 @@ const PR=P.filter(p=>!p.x),OFFS=[0,5,10,15,20,30];
 const KEY='mawaqit.v1';
 let S={city:'riyadh',custom:null,al:{},days:90};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
-PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:true,off:0};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});
+PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:false,off:0};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});
 if(!S.fri)S.fri={on:false,before:60};
 if(!S.skip)S.skip={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -728,8 +728,10 @@ function apUpd(){
  if(S.dirty)msg='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
  st.innerHTML=`<span class="stt"><span>آخر تطبيق: <b>${when}</b></span><span>${msg}</span><span class="stb"><i style="width:${pct}%;background:${col}"></i></span></span>`;
  $('iOk').hidden=!a}
+let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.removeItem('mq.clip');CLIP=sessionStorage.getItem('mq.clip')==='1'}catch(e){}
+function launch(){if(CLIP){const ta=document.createElement('textarea');ta.value=JSON.stringify(plan(DAYS));ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);try{document.execCommand('copy')}catch(e){}ta.remove();location.href='shortcuts://run-shortcut?name=MawaqitSave&input=clipboard'}else location.href=$('apBtn').href}
 function doApply(){const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)}
-$('apBtn').addEventListener('click',e=>{if(!iDone[2]){e.preventDefault();show('auSheet');return}doApply()});
+$('apBtn').addEventListener('click',e=>{if(!iDone[2]){e.preventDefault();show('auSheet');return}doApply();if(CLIP){e.preventDefault();launch()}});
 function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
 function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>+${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
 $('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB();fillP()});
@@ -859,9 +861,9 @@ function iosGuide(){
  const add=(u,n,d,c,i)=>`<a class="sca" href="${u}" target="_blank" rel="noopener"><span class="t" style="background:${c}">${ico[i]}</span><span class="n">${n}<small>${d}</small></span><span class="p">أضف</span></a>`;
  const st=[
   ['أضف الاختصارات الثلاثة',`<div class="scl">${add(SC.main,'مواقيت','يضبط منبهات الصلاة','#8e8e93','lay')}${add(SC.save,'MawaqitSave','يستلم إعداداتك من الموقع','#4a5fc1','file')}${add(SC.alarm,'MawaqitAlarm','منبه زيادة لليوم بس','#a68b6d','clock')}</div><ol><li>في كل واحد اضغط <b>«إضافة اختصار»</b> وخلّ اسمه مثل ما هو.</li></ol>`],
-  ['اسمح له يحدّث بدون سؤال',`<ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
-  ['شغّل الساعة 1 بالليل',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>افتح تطبيق الاختصارات ← <b>كل الاختصارات</b>.</li><li>اضغط على اسم <b>«مواقيت»</b>، مو على ▶، عشان ينفتح.</li><li>فوق تلقى <b>الساعة 1:00 ص</b>. اضغط الدائرة الزرقا اللي جنبها.</li><li>شغّل <b>التحكم التلقائي</b> لين يصير أخضر، وخلّ <b>إعلام</b> مطفي.</li></ol><p class="anote">ما لقيت «الساعة 1:00 ص» فوق «مواقيت»؟ يعني جوالك على إصدار أقدم من iOS 27. حدّثه، أو سوّ أتمتة من تبويب «الأتمتة» الساعة 1:00 ص كل يوم تشغّل «مواقيت».</p><div class="abtns"><a href="mawaqit-guide.html?v=g5#auto">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'شغّلتها ✓':'شغّلتها'}</button></div>`],
-  ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات. إذا سألك اضغط <b>«السماح دومًا»</b> و<b>«الحذف دائمًا»</b>.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol>`]
+  ['اسمح له يحدّث بدون سؤال',`<p class="awarn"><b>خطوة مهمة:</b> بدونها يسألك كل مرة «هل تريد السماح لـ "مواقيت" بحذف منبه واحد؟»، والتحديث الليلي الساعة 1 يوقف على هالسؤال وأنت نايم، فما تتحدّث منبهاتك.</p><ol><li>الإعدادات ← التطبيقات ← الاختصارات ← <b>متقدم</b> ← فعّل <b>«السماح بالحذف دون تأكيد»</b>.</li></ol>`],
+  ['شغّل الساعة 1 بالليل',`<p class="awarn"><b>خطوة مهمة:</b> بدونها المنبهات تنضبط ليوم واحد بس، وبعدها ما يرن شي.</p><ol><li>افتح تطبيق الاختصارات ← <b>كل الاختصارات</b>.</li><li>اضغط على اسم <b>«مواقيت»</b>، مو على ▶، عشان ينفتح.</li><li>فوق تلقى <b>الساعة 1:00 ص</b>. اضغط الدائرة الزرقا اللي جنبها.</li><li>شغّل <b>التحكم التلقائي</b> لين يصير أخضر، وخلّ <b>إعلام</b> مطفي.</li></ol><p class="anote">ما لقيت «الساعة 1:00 ص» فوق «مواقيت»؟ يعني جوالك على إصدار أقدم من iOS 27. حدّثه، أو سوّ أتمتة من تبويب «الأتمتة» الساعة 1:00 ص كل يوم تشغّل «مواقيت».</p><div class="abtns"><a href="mawaqit-guide.html?v=g6#auto">شوف كيف</a><a href="shortcuts://">افتح الاختصارات</a><button type="button" data-auto class="${iDone[2]?'on':''}">${iDone[2]?'شغّلتها ✓':'شغّلتها'}</button></div>`],
+  ['اضغط «طبّق على جوالي»',`<ol><li>من أعلى قسم المنبهات.</li><li>أول مرة بيسألك: «السماح لـ "مواقيت" بمشاركة عنصر نص واحد مع "الساعة"؟». اضغط <b>«السماح دومًا»</b>، وما يرجع يسأل.</li><li>افتح الساعة: منبهاتك تبدأ بـ <b>•</b> ✓</li></ol><p class="anote">إذا سألك «هل تريد السماح لـ "مواقيت" بحذف منبه واحد؟»، يعني الخطوة 2 ما انسوّت. اضغط «حذف»، وارجع سوّ الخطوة 2.</p>`]
  ];
  $('iSteps').innerHTML=st.map((x,i)=>`<div class="stp${iDone[i]?' done':''}" data-i="${i}"><button class="no" type="button" aria-pressed="${!!iDone[i]}">${iDone[i]?'✓':i+1}</button><div class="bd"><h4>${x[0]}</h4>${x[1]}</div></div>`).join('');
  $('iOk').hidden=!S.applied;
@@ -873,7 +875,7 @@ $('iSteps').addEventListener('click',async e=>{
  const n=e.target.closest('.no');if(n){const i=n.closest('.stp').dataset.i;iDone[i]=!iDone[i];try{localStorage.setItem('mawaqit.ios',JSON.stringify(iDone))}catch(er){}buzz();iosGuide()}
 });
 $('iGuideBtn').addEventListener('click',()=>show('gSheet'));
-$('auYes').addEventListener('click',()=>{iDone[2]=true;try{localStorage.setItem('mawaqit.ios',JSON.stringify(iDone))}catch(er){}iosGuide();const h=$('apBtn').href;hide();doApply();location.href=h});
+$('auYes').addEventListener('click',()=>{iDone[2]=true;try{localStorage.setItem('mawaqit.ios',JSON.stringify(iDone))}catch(er){}iosGuide();hide();doApply();launch()});
 $('auHow').addEventListener('click',()=>{hide();setTimeout(()=>{show('gSheet');setTimeout(()=>{const st=document.querySelector('#iSteps .stp[data-i="2"]');if(st)st.scrollIntoView({block:'center',behavior:'smooth'})},350)},250)});
 function iLink(){}
 
@@ -1099,7 +1101,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='44';
+const APPV='45';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
