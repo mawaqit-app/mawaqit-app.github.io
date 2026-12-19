@@ -699,7 +699,7 @@ function fillP(){
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
-const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/b3305d8215f4447cb8b9255d009c7630',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
+const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/15f5524a6c8e445ea9ec567fdc8bae60',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
 const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'أيام '+WD[i],LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
 if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
@@ -1101,7 +1101,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='45';
+const APPV='46';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
