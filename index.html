@@ -728,8 +728,8 @@ function apUpd(){
  if(S.dirty)msg='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
  st.innerHTML=`<span class="stt"><span>آخر تطبيق: <b>${when}</b></span><span>${msg}</span><span class="stb"><i style="width:${pct}%;background:${col}"></i></span></span>`;
  $('iOk').hidden=!a}
-let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.removeItem('mq.clip');CLIP=sessionStorage.getItem('mq.clip')==='1'}catch(e){}
-function launch(){if(CLIP){const ta=document.createElement('textarea');ta.value=JSON.stringify(plan(DAYS));ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);try{document.execCommand('copy')}catch(e){}ta.remove();location.href='shortcuts://run-shortcut?name=MawaqitSave&input=clipboard'}else location.href=$('apBtn').href}
+let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.setItem('mq.clip','0');CLIP=sessionStorage.getItem('mq.clip')!=='0'}catch(e){CLIP=true}
+function launch(){if(CLIP){const ta=document.createElement('textarea');ta.value=JSON.stringify(plan(DAYS));ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok){location.href='shortcuts://run-shortcut?name=MawaqitSave&input=clipboard';return}}location.href=$('apBtn').href}
 function doApply(){const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)}
 $('apBtn').addEventListener('click',e=>{if(!iDone[2]){e.preventDefault();show('auSheet');return}doApply();if(CLIP){e.preventDefault();launch()}});
 function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
@@ -1101,7 +1101,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='46';
+const APPV='47';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
