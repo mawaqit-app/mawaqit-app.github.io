@@ -55,7 +55,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <style id="look5">
 @font-face{font-family:Naskh;src:url(fonts/naskh700.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{--bg:#f4f1eb;--card:#ffffff;--line:#e6e0d4;--ink:#1b2250;--mut:#6b6f85;--navy:#1b2250;--gold:#c4a06a;--gold2:#e3cfa6;
- --g:#1b2250;--gl:#e9e6f2;--gs:#1b2250}
+ --g:#1b2250;--gl:#efe7d6;--gs:#1b2250}
 html,body{background:var(--bg)!important;color:var(--ink)}
 .brand h1,.brand b,header h1{color:var(--navy)!important}
 .brand svg rect{fill:var(--navy)!important}.brand svg [fill="#E2C27E"]{fill:var(--gold)!important}
@@ -170,6 +170,11 @@ html[data-theme=dark] .tabs{background:linear-gradient(180deg,#0d112800,#0d1128 
 .thb .su{display:none}html[data-theme=dark] .thb .su{display:block}html[data-theme=dark] .thb .mo{display:none}
 html[data-theme=dark] .thb{background:#171c3a!important;border-color:#262c52!important;color:#e3cfa6!important}
 html{transition:background-color .35s ease}body,.sheet,#rows .row,.grp,.hero,.tabs nav{transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+.btn.k{background:var(--navy,#1b2250)!important;color:#fff!important}
+.btn.l{background:#efe7d6!important;color:var(--navy,#1b2250)!important}
+html[data-theme=dark] .btn.l{background:#232a55!important;color:#e3cfa6!important}
+html[data-theme=dark] .btn.k{background:#c4a06a!important;color:#0d1128!important}
+html[data-theme=dark] .opts button[aria-pressed="true"] small{color:#0d1128cc!important}
 </style>
 </head>
 <body>
@@ -1199,7 +1204,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='51';
+const APPV='52';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
