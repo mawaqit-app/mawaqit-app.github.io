@@ -358,6 +358,20 @@ button.row:active{background:#f6f3ec}
 .tabs a[aria-current=true]{background:var(--gl);color:var(--g)}
 .tabs svg{width:21px;height:21px}
 </style>
+<div id="dBar" role="status" hidden><span><b>فيه تغييرات ما وصلت جوالك</b><small>منبهات الساعة للحين على القديم</small></span><button type="button" id="dBtn">طبّق الحين</button></div>
+<style>
+#dBar{position:fixed;z-index:16;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;padding-inline-start:16px;border-radius:18px;background:#1b2250;color:#fff;box-shadow:0 12px 30px -12px #1b225080;transform:translateY(14px);opacity:0;transition:transform .4s cubic-bezier(.25,.8,.25,1),opacity .35s ease}
+#dBar.on{transform:none;opacity:1}
+#dBar[hidden]{display:none}
+#dBar span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+#dBar b{font-size:14px;font-weight:700}
+#dBar small{font-size:12px;opacity:.75}
+#dBtn{flex:none;border:0;border-radius:12px;background:#c4a06a;color:#1b2250;font:inherit;font-size:14px;font-weight:700;padding:11px 16px;min-height:44px;cursor:pointer}
+html[data-theme=dark] #dBar{background:#c4a06a;color:#1b2250;box-shadow:0 12px 30px -12px #0008}
+html[data-theme=dark] #dBtn{background:#1b2250;color:#fff}
+body.hasD{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){#dBar{transition:opacity .2s}}
+</style>
 <div class="tabs"><nav aria-label="أقسام">
  <a href="#today" data-t="today" aria-current="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>اليوم</a>
  <a href="#alarms" data-t="alarms"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>المنبهات</a>
@@ -838,9 +852,14 @@ function apUpd(){
  $('iOk').hidden=!a}
 let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.setItem('mq.clip','0');CLIP=sessionStorage.getItem('mq.clip')!=='0'}catch(e){CLIP=true}
 function launch(){if(CLIP){const ta=document.createElement('textarea');ta.value=JSON.stringify(plan(DAYS));ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok){location.href='shortcuts://run-shortcut?name=MawaqitSave&input=clipboard';return}}location.href=$('apBtn').href}
-function doApply(){const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.dirty=false;save();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)}
+const plSig=P0=>{const o={};Object.keys(P0).forEach(d=>{o[d]=Object.entries(P0[d]).filter(([l])=>l!=='• حدّث مواقيت').map(([l,t])=>l+'='+t).sort().join('|')});return o};
+function calcDirty(){if(!S.applied)return false;if(!day)return !!S.dirty;const A=S.apPlan;if(!A)return !!S.dirty;const C=plSig(plan(DAYS)),td=dkey(day);return Object.keys(A).some(d=>d>=td&&d in C&&A[d]!==C[d])}
+function dBarUpd(){const b=$('dBar');if(!b)return;const on=!!S.dirty;if(on!==!b.hidden){if(on){b.hidden=false;requestAnimationFrame(()=>b.classList.add('on'))}else{b.classList.remove('on');setTimeout(()=>{if(!S.dirty)b.hidden=true},350)}}document.body.classList.toggle('hasD',on)}
+function doApply(){const l=addDay(day,DAYS-1);S.applied={at:Date.now(),until:l.d+'/'+l.m};S.apPlan=plSig(plan(DAYS));S.dirty=false;save();dBarUpd();buzz(20);setTimeout(()=>{apUpd();myUpd()},300)}
 $('apBtn').addEventListener('click',e=>{if(!iDone[2]){e.preventDefault();show('auSheet');return}doApply();if(CLIP){e.preventDefault();launch()}});
-function dirty(){S.dirty=!!S.applied;save();apUpd();myUpd()}
+function dirty(){S.dirty=calcDirty();save();apUpd();myUpd();dBarUpd()}
+$('dBtn').addEventListener('click',()=>{buzz(15);$('apBtn').click()});
+setTimeout(()=>{try{if(day&&T){S.dirty=calcDirty();save()}}catch(e){}dBarUpd()},600);
 function fillB(){const c=city(),a=S.al[pk];$('bOffs').innerHTML=OFFX.map(o=>`<button type="button" data-b="${o}" aria-pressed="${a.ex.includes(o)}" ${a.on?'':'disabled'}>+${o} د<small class="n">${hm(new Date(+T[pk]+o*6e4),c.tz)}</small></button>`).join('')}
 $('bOffs').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;const a=S.al[pk],o=+b.dataset.b;a.ex=a.ex.includes(o)?a.ex.filter(x=>x!==o):a.ex.concat(o);buzz();changed();fillB();fillP()});
 function nextFri(){for(let i=0;i<8;i++){const d=addDay(day,i);if(isFri(d)){const t=i?calc(d.y,d.m,d.d,city()):T;if(!i&&Date.now()>+t.dhuhr)continue;return{o:d,t}}}return null}
@@ -946,7 +965,7 @@ function cityList(q){
 }
 $('cityBtn').addEventListener('click',()=>{$('srch').value='';cityList('');show('cSheet')});
 $('srch').addEventListener('input',e=>cityList(e.target.value));
-$('cl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.city=b.dataset.c;save();fired.clear();buzz();render();hide()});
+$('cl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.city=b.dataset.c;save();fired.clear();buzz();render();dirty();hide()});
 (function(){
  let tzs=[];try{tzs=Intl.supportedValuesOf('timeZone')}catch(e){tzs=[...new Set(C.map(c=>c.tz))]}
  $('cTz').innerHTML=tzs.map(z=>`<option>${esc(z)}</option>`).join('');$('cTz').value='Asia/Riyadh';
@@ -955,7 +974,7 @@ $('cl').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)
  $('cSave').addEventListener('click',()=>{
   const lat=parseFloat($('cLat').value),lng=parseFloat($('cLng').value),n=$('cName').value.trim().slice(0,40)||'مدينتي';
   if(!(lat>=-65&&lat<=65&&lng>=-180&&lng<=180)){$('cMsg').textContent='تأكد من الإحداثيات.';return}
-  S.custom={id:'custom',n,lat,lng,tz:$('cTz').value,m:$('cMet').value};S.city='custom';save();fired.clear();render();hide();
+  S.custom={id:'custom',n,lat,lng,tz:$('cTz').value,m:$('cMet').value};S.city='custom';save();fired.clear();render();dirty();hide();
  });
 })();
 $('aboutBtn').addEventListener('click',()=>{const c=city(),me=M[c.m];$('aTxt').textContent=`${c.n} (${c.lat.toFixed(3)}، ${c.lng.toFixed(3)}) · ${c.tz}. الطريقة: ${me.n}. الفجر على ${me.f}°، والعشاء ${typeof me.i==='number'?'على '+me.i+'°':'بعد المغرب بـ '+me.i+' دقيقة، و١٢٠ دقيقة في رمضان'}، والعصر على مذهب الجمهور. الأوقات محسوبة فلكياً، وقد تختلف دقيقة أو دقيقتين عن أذان مسجدك، فاعتمد مسجدك إن اختلف.`;show('aSheet')});
@@ -1227,7 +1246,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='56';
+const APPV='57';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
