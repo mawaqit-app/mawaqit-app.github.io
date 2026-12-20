@@ -153,9 +153,10 @@ body[data-tab="today"] #alarms,body[data-tab="today"] #week{display:none!importa
 /* smooth taps */
 *{-webkit-tap-highlight-color:transparent}
 button,a,summary,label.row,.row[data-k],.tile,.cityb,.tabs a,.sca,.opts button,.modes button,.cic,.wr,.abtns a,.abtns button,#friRow{transition:transform .32s cubic-bezier(.2,.9,.3,1.2),background-color .3s ease,color .3s ease,border-color .3s ease,opacity .3s ease,box-shadow .3s ease}
-button:active,a:active,summary:active,.tabs a:active,.opts button:active,.modes button:active,.cic:active,.abtns a:active,.abtns button:active,.cityb:active{transform:scale(.95);transition-duration:.12s}
-label.row:active,.row[data-k]:active,#friRow:active,.wr:active{transform:scale(.98);transition-duration:.12s}
-button:disabled:active{transform:none}
+:is(button,a,summary,label.row,.row[data-k],#friRow,.wr,.cityb,.thb){transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .3s ease,color .3s ease,border-color .3s ease,opacity .3s ease,box-shadow .3s ease!important}
+.prs{transform:scale(.94)!important;transition:transform .14s cubic-bezier(.2,.8,.2,1),background-color .3s ease,color .3s ease!important}
+:is(label.row,.row[data-k],#friRow,.wr).prs{transform:scale(.975)!important}
+html[data-theme=dark] .tabs{background:linear-gradient(180deg,#0d112800,#0d1128 30%)!important}
 .sheet{transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s!important}
 .sheet.on{transition:transform .5s cubic-bezier(.32,.72,0,1)!important}
 .scrim{transition:opacity .4s ease!important}
@@ -732,6 +733,10 @@ function nextPrayer(now){
 }
 const fired=new Set();
 document.addEventListener('touchstart',()=>{},{passive:true});
+(function(){const SEL='button,a,summary,label.row,.row[data-k],#friRow,.wr,.cityb,.thb';let el=null,t=0;
+ const up=()=>{if(!el)return;const x=el;el=null;setTimeout(()=>x.classList.remove('prs'),Math.max(0,120-(Date.now()-t)))};
+ addEventListener('pointerdown',e=>{const x=e.target.closest(SEL);if(!x||x.disabled)return;el=x;t=Date.now();x.classList.add('prs')},{passive:true});
+ addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});addEventListener('scroll',up,{passive:true,capture:true})})();
 $('thBtn').addEventListener('click',()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('mawaqit.theme',n)}catch(e){}window.__thAp();buzz(10)});
 
 function setN(id,v){const el=$(id);if(el.textContent===v)return;el.textContent=v;el.classList.remove('nflip');void el.offsetWidth;el.classList.add('nflip')}
@@ -1194,7 +1199,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='50';
+const APPV='51';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
