@@ -160,8 +160,12 @@ html[data-theme=dark] .tabs{background:linear-gradient(180deg,#0d112800,#0d1128 
 .sheet{transition:transform .5s cubic-bezier(.32,.72,0,1),visibility 0s .5s!important}
 .sheet.on{transition:transform .5s cubic-bezier(.32,.72,0,1)!important}
 .scrim{transition:opacity .4s ease!important}
-.sw{transition:background-color .3s ease!important}
-.sw::after{transition:transform .38s cubic-bezier(.34,1.45,.5,1)!important}
+.sw{transition:background-color .45s cubic-bezier(.25,.8,.25,1)!important}
+.sw::after{transition:transform .45s cubic-bezier(.25,.8,.25,1),width .3s ease!important}
+:root{--swOn:#1b2250;--swOff:#e4e0d6}html[data-theme=dark]{--swOn:#c4a06a;--swOff:#2e3563}
+.sw.fz,.sw.fz::after{transition:none!important}
+.sw.f-on{background:var(--swOn)!important}.sw.f-on::after{transform:translateX(-20px)!important}
+.sw.f-off{background:var(--swOff)!important}.sw.f-off::after{transform:none!important}
 .pg-in,.pg-in-r{animation-duration:.38s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 .tact{display:flex;align-items:center;gap:8px}
@@ -739,6 +743,9 @@ function nextPrayer(now){
 }
 const fired=new Set();
 document.addEventListener('touchstart',()=>{},{passive:true});
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches||!i.matches('input.sw'))return;const was=!i.checked,box=i.parentElement,at=[...i.attributes].find(q=>q.name.startsWith('data-')),key=at?'input.sw['+at.name+'="'+CSS.escape(at.value)+'"]':(i.id?'#'+i.id:null);
+ const pre=n=>{n.classList.add('fz',was?'f-on':'f-off');void n.offsetWidth;requestAnimationFrame(()=>{n.classList.remove('fz');requestAnimationFrame(()=>n.classList.remove('f-on','f-off'))})};
+ requestAnimationFrame(()=>{const n=i.isConnected?i:(key?document.querySelector(key):null);if(n&&n.checked!==was)pre(n)})},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.opts button,.seg button,.modes button');if(!b||b.disabled)return;const box=b.parentElement;if(!box)return;
  const keyOf=x=>{const t=[...x.attributes].find(q=>q.name.startsWith('data-'));return t?'['+t.name+'="'+CSS.escape(t.value)+'"]':null};
  const cs=x=>{const c=getComputedStyle(x),sm=x.querySelector('small');return {bg:c.backgroundColor,co:c.color,bc:c.borderColor,sm:sm?getComputedStyle(sm).color:null}};
@@ -1214,7 +1221,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='54';
+const APPV='55';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
