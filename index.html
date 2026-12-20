@@ -175,6 +175,9 @@ html{transition:background-color .35s ease}body,.sheet,#rows .row,.grp,.hero,.ta
 html[data-theme=dark] .btn.l{background:#232a55!important;color:#e3cfa6!important}
 html[data-theme=dark] .btn.k{background:#c4a06a!important;color:#0d1128!important}
 html[data-theme=dark] .opts button[aria-pressed="true"] small{color:#0d1128cc!important}
+.pop{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.9)}100%{transform:none}}
+.opts button,.seg button,.modes button{transition:transform .45s cubic-bezier(.34,1.56,.64,1),background-color .35s ease,color .35s ease,border-color .35s ease!important}
 </style>
 </head>
 <body>
@@ -738,6 +741,8 @@ function nextPrayer(now){
 }
 const fired=new Set();
 document.addEventListener('touchstart',()=>{},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('.opts button,.seg button,.modes button');if(!b)return;const box=b.parentElement;const at=[...b.attributes].find(x=>x.name.startsWith('data-'));const key=at?'['+at.name+'="'+CSS.escape(at.value)+'"]':null;
+ requestAnimationFrame(()=>{const n=(key&&box&&box.isConnected)?box.querySelector(key):(b.isConnected?b:null);if(n){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}})},true);
 (function(){const SEL='button,a,summary,label.row,.row[data-k],#friRow,.wr,.cityb,.thb';let el=null,t=0;
  const up=()=>{if(!el)return;const x=el;el=null;setTimeout(()=>x.classList.remove('prs'),Math.max(0,120-(Date.now()-t)))};
  addEventListener('pointerdown',e=>{const x=e.target.closest(SEL);if(!x||x.disabled)return;el=x;t=Date.now();x.classList.add('prs')},{passive:true});
@@ -1204,7 +1209,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='52';
+const APPV='53';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
