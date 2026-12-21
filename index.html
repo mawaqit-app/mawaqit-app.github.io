@@ -640,8 +640,8 @@ details.grp summary::-webkit-details-marker{display:none}
 <div class="sheet" id="azSheet" role="dialog" aria-modal="true" aria-labelledby="azT">
  <div class="grab"></div>
  <div class="shd"><h3 id="azT">منبه الأذكار</h3><p>يذكّرك بأذكار الصباح والمساء كل يوم</p></div>
- <div class="pl">أذكار الصباح</div><div class="grp"><div class="opts" id="azAm"></div></div>
- <div class="pl">أذكار المساء</div><div class="grp"><div class="opts" id="azPm"></div></div>
+ <div class="pl">أذكار الصباح</div><div class="grp"><div class="opts" id="azAm"></div><div class="cmin" id="azAmT" hidden><input type="time" step="60" id="azAmI" aria-label="وقت أذكار الصباح"><button type="button" class="btn g" data-azt="am">تم</button></div></div>
+ <div class="pl">أذكار المساء</div><div class="grp"><div class="opts" id="azPm"></div><div class="cmin" id="azPmT" hidden><input type="time" step="60" id="azPmI" aria-label="وقت أذكار المساء"><button type="button" class="btn g" data-azt="pm">تم</button></div></div>
  <p class="note" id="azNote"></p>
  <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
 </div>
@@ -853,7 +853,7 @@ function plan(n,raw){const c=city(),out={};
   const DM=dayMode(di),AL=DM?DM.al:S.al,FR=S.fri||{};
   PR.forEach(p=>{const a=AL[p.k]||S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di),nt=cleanNote(a.note);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+offL(x)+(nt?' · '+nt:'')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});   if(FR.on&&isFri(di))e['• قبل الجمعة · '+FR.before+' د']=stamp(new Date(+t.dhuhr-FR.before*6e4),c.tz);
    if(S.sun&&S.sun.on&&S.sun.before>0)e['• قبل الشروق · '+S.sun.before+' د']=stamp(new Date(+t.sunrise-S.sun.before*6e4),c.tz);
-   if(S.azk){if(S.azk.am.on)e['• أذكار الصباح']=stamp(new Date(+t.fajr+S.azk.am.off*6e4),c.tz);if(S.azk.pm.on)e['• أذكار المساء']=stamp(new Date(+t.asr+S.azk.pm.off*6e4),c.tz)}
+   if(S.azk){const za=S.azk.am,zp=S.azk.pm;if(za.on)e['• أذكار الصباح']=za.at?dkey(di)+' '+za.at:stamp(new Date(+t.fajr+za.off*6e4),c.tz);if(zp.on)e['• أذكار المساء']=zp.at?dkey(di)+' '+zp.at:stamp(new Date(+t.asr+zp.off*6e4),c.tz)}
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
   if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
   out[dkey(di)]=e}
@@ -897,17 +897,21 @@ $('friRow').addEventListener('click',()=>{friUpd();show('fSheet')});
 $('fOffs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.fri={on:true,before:+b.dataset.f};buzz();changed();friUpd()});
 $('homeBtn').addEventListener('click',()=>show('hSheet'));
 const AZA=[15,30,45,60],AZP=[15,30,60,90];
+const fmtAt=at=>{const [h,m]=at.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'ص':'م')};
 function azUpd(){const z=S.azk,c=city();if(!T)return;const tA=o=>hm(new Date(+T.fajr+o*6e4),c.tz),tP=o=>hm(new Date(+T.asr+o*6e4),c.tz);
  $('azOn').checked=z.am.on||z.pm.on;
- $('azS').textContent=(z.am.on||z.pm.on)?[z.am.on?'الصباح '+tA(z.am.off):'',z.pm.on?'المساء '+tP(z.pm.off):''].filter(Boolean).join(' · '):'مقفل';
- const ch=(arr,a,k,lab,f)=>`<button type="button" data-az="${k}" data-o="0" aria-pressed="${!a.on}">بدون<small class="n">—</small></button>`+arr.map(o=>`<button type="button" data-az="${k}" data-o="${o}" aria-pressed="${a.on&&a.off===o}">${lab} ${o} د<small class="n">${f(o)}</small></button>`).join('');
+ $('azS').textContent=(z.am.on||z.pm.on)?[z.am.on?'الصباح '+(z.am.at?fmtAt(z.am.at):tA(z.am.off)):'',z.pm.on?'المساء '+(z.pm.at?fmtAt(z.pm.at):tP(z.pm.off)):''].filter(Boolean).join(' · '):'مقفل';
+ const ch=(arr,a,k,lab,f)=>`<button type="button" data-az="${k}" data-o="0" aria-pressed="${!a.on}">بدون<small class="n">—</small></button>`+arr.map(o=>`<button type="button" data-az="${k}" data-o="${o}" aria-pressed="${a.on&&!a.at&&a.off===o}">${lab} ${o} د<small class="n">${f(o)}</small></button>`).join('')+`<button type="button" data-az="${k}" data-o="t" aria-pressed="${!!(a.on&&a.at)}">وقت محدد<small class="n">${a.at?fmtAt(a.at):'اختر'}</small></button>`;
  $('azAm').innerHTML=ch(AZA,z.am,'am','بعد الفجر',tA);$('azPm').innerHTML=ch(AZP,z.pm,'pm','بعد العصر',tP);
  $('azNote').textContent=(z.am.on||z.pm.on)?'يطلع في الساعة باسم «أذكار الصباح» و«أذكار المساء»، ووقته يتعدّل كل يوم مع الأذان.':'اختر وقت عشان يتفعّل.'}
 $('azOn').addEventListener('click',e=>e.stopPropagation());
 $('azOn').addEventListener('change',e=>{const v=e.target.checked;S.azk.am.on=v;S.azk.pm.on=v;buzz();changed();azUpd()});
 $('azRow').addEventListener('click',()=>{azUpd();show('azSheet')});
 $('azRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();azUpd();show('azSheet')}});
-['azAm','azPm'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-az]');if(!b)return;const a=S.azk[b.dataset.az],o=+b.dataset.o;if(o){a.on=true;a.off=o}else a.on=false;buzz();changed();azUpd()}));
+['azAm','azPm'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-az]');if(!b)return;const k=b.dataset.az,a=S.azk[k],box=$(k==='am'?'azAmT':'azPmT');
+ if(b.dataset.o==='t'){box.hidden=false;const inp=$(k==='am'?'azAmI':'azPmI');inp.value=a.at||(k==='am'?'06:00':'16:30');setTimeout(()=>{try{inp.focus();inp.showPicker&&inp.showPicker()}catch(x){}},50);return}
+ box.hidden=true;const o=+b.dataset.o;if(o){a.on=true;a.off=o;delete a.at}else a.on=false;buzz();changed();azUpd()}));
+document.querySelectorAll('[data-azt]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.azt,v=$(k==='am'?'azAmI':'azPmI').value;if(!/^\d{2}:\d{2}$/.test(v))return;const a=S.azk[k];a.on=true;a.at=v;$(k==='am'?'azAmT':'azPmT').hidden=true;buzz();changed();azUpd()}));
 let myO=0;
 function offUpd(){const b=$('offBox');if(!b)return;
  b.innerHTML=S.allOff?'<div class="offc"><b>كل المنبهات مطفية</b><p>ما راح يرن ولا منبه لين ترجّعها.</p><button class="btn k" type="button" id="offBack">رجّع المنبهات</button></div>':'<button class="lrow" type="button" id="offBtn"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H7M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/></svg></span><span class="tx"><b>طفّ كل المنبهات</b><span class="s">ما يرن ولا منبه لين ترجّعها</span></span></button>'}
@@ -1289,7 +1293,7 @@ const PTR=/^(x?)(-?\d+)((?:\.\d+)*)(?:a(-?\d+))?(?:w(\d+))?(?:p(\d{8}))?(?:n([\w
 function pDec(t){const r=(t||'').match(PTR);if(!r)throw 0;const a={on:!r[1],off:+r[2],ex:r[3]?r[3].slice(1).split('.').map(Number):[]};if(+r[4])a.adj=+r[4];if(r[5])a.wd=r[5].split('').map(Number);if(r[6])a.pause=r[6].slice(0,4)+'-'+r[6].slice(4,6)+'-'+r[6].slice(6);if(r[7])a.note=cleanNote(u8d(r[7]));return a}
 const alTok=(al,fr)=>PR.map(p=>pTok(al[p.k])).join('/')+(fr&&fr.on?'/f'+fr.before:'');
 function cEnc(){const t=[S.city==='custom'&&S.custom?'c'+u8e(JSON.stringify([S.custom.n,S.custom.lat,S.custom.lng,S.custom.tz,S.custom.m])):S.city,...PR.map(p=>pTok(S.al[p.k]))];
- if(S.fri&&S.fri.on)t.push('f'+S.fri.before);if(S.sun&&S.sun.on)t.push('s'+S.sun.before);if(S.azk&&(S.azk.am.on||S.azk.pm.on))t.push('z'+(S.azk.am.on?S.azk.am.off:'x')+'.'+(S.azk.pm.on?S.azk.pm.off:'x'));
+ if(S.fri&&S.fri.on)t.push('f'+S.fri.before);if(S.sun&&S.sun.on)t.push('s'+S.sun.before);if(S.azk&&(S.azk.am.on||S.azk.pm.on)){const zt=a=>a.on?(a.at?'t'+a.at.replace(':',''):a.off):'x';t.push('z'+zt(S.azk.am)+'.'+zt(S.azk.pm))}
  MIDS.forEach((m,i)=>{const v=S.modes&&S.modes[m];if(!v)return;t.push('M'+i+(m===S.mode?'':'/'+alTok(v.al,v.fri)))});
  if(S.mdays&&Object.keys(S.mdays).length)t.push('d'+[0,1,2,3,4,5,6].map(d=>{const x=S.mdays[d];return x?MIDS.indexOf(x):'-'}).join(''));
  if(S.mode)t.push('m'+MIDS.indexOf(S.mode));
@@ -1303,7 +1307,7 @@ function cDec(str){const t=str.split('~');let city=t[0],custom=null;
  t.slice(6).forEach(x=>{const k=x[0],v=x.slice(1);
   if(k==='f'&&/^\d+$/.test(v))f.fri={on:true,before:+v};
   else if(k==='s'&&/^\d+$/.test(v))f.sun={on:true,before:+v};
-  else if(k==='z'&&/^(\d+|x)\.(\d+|x)$/.test(v)){const [a,b]=v.split('.');f.azk={am:{on:a!=='x',off:a==='x'?30:Math.min(+a,180)},pm:{on:b!=='x',off:b==='x'?30:Math.min(+b,180)}}}
+  else if(k==='z'&&/^(\d+|x|t\d{4})\.(\d+|x|t\d{4})$/.test(v)){const zd=q=>q==='x'?{on:false,off:30}:q[0]==='t'?{on:true,off:30,at:q.slice(1,3)+':'+q.slice(3)}:{on:true,off:Math.min(+q,180)};const [a,b]=v.split('.');f.azk={am:zd(a),pm:zd(b)}}
   else if(k==='M'){const id=MIDS[+v[0]];if(!id)return;if(v.length===1){mcur=id;return}const q=v.slice(2).split('/'),a2={};PR.forEach((p,i)=>{a2[p.k]=pDec(q[i])});const fr=q.slice(5).find(y=>/^f\d+$/.test(y));f.modes[id]={al:a2,fri:fr?{on:true,before:+fr.slice(1)}:{on:false,before:60}}}
   else if(k==='d'&&/^[0-2-]{7}$/.test(v))v.split('').forEach((c,i)=>{if(c!=='-')f.mdays[i]=MIDS[+c]});
   else if(k==='m'&&MIDS[+v])f.mode=MIDS[+v];
@@ -1347,7 +1351,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='62';
+const APPV='63';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
