@@ -863,7 +863,8 @@ function apUpd(){
  if(S.dirty)msg='<b style="color:#c4612b">غيّرت إعدادات ما تطبّقت بعد.</b> اضغط «طبّق على جوالي».';
  st.innerHTML=`<span class="stt"><span>آخر تطبيق: <b>${when}</b></span><span>${msg}</span><span class="stb"><i style="width:${pct}%;background:${col}"></i></span></span>`;
  $('iOk').hidden=!a}
-let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.setItem('mq.clip','0');CLIP=sessionStorage.getItem('mq.clip')!=='0'}catch(e){CLIP=true}
+let CLIP=false;try{if(/[?&]clip=1/.test(location.search))sessionStorage.setItem('mq.clip','1');if(/[?&]clip=0/.test(location.search))sessionStorage.setItem('mq.clip','0');const cs=sessionStorage.getItem('mq.clip');CLIP=cs?cs==='1':!navigator.standalone}catch(e){CLIP=!navigator.standalone}
+window.__clip=()=>CLIP;
 function launch(){if(CLIP){const ta=document.createElement('textarea');ta.value=JSON.stringify(plan(DAYS));ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,ta.value.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok){location.href='shortcuts://run-shortcut?name=MawaqitSave&input=clipboard';return}}location.href=$('apBtn').href}
 const plSig=P0=>{const o={};Object.keys(P0).forEach(d=>{o[d]=Object.entries(P0[d]).filter(([l])=>l!=='• حدّث مواقيت').map(([l,t])=>l+'='+t).sort().join('|')});return o};
 function calcDirty(){if(!S.applied)return false;if(!day)return !!S.dirty;const A=S.apPlan;if(!A)return !!S.dirty;const C=plSig(plan(DAYS)),td=dkey(day);return Object.keys(A).some(d=>d>=td&&d in C&&A[d]!==C[d])}
@@ -1319,7 +1320,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='60';
+const APPV='61';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
