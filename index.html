@@ -50,6 +50,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .btn.g{background:var(--g);color:#fff}
 .btn.k{background:var(--blk);color:#fff}
 .btn.l{background:var(--gl);color:var(--g)}
+#offBox{margin:10px 0 0}#offBox .lrow{border:1px solid var(--line);border-radius:18px;background:var(--card)}#offBox .tile{background:#fbe7df;color:#c4612b}#offBox b{color:#c4612b}
+#offBox .offc{border-radius:20px;background:#fbe7df;color:#8a3b17;padding:16px 16px 14px;text-align:center}#offBox .offc b{display:block;font-size:17px;color:#8a3b17}#offBox .offc p{font-size:13.5px;margin:4px 0 12px;opacity:.85}
+#offBox .offc .btn{margin:0}
+html[data-theme=dark] #offBox .tile{background:#3a2420;color:#f0a07a}html[data-theme=dark] #offBox b{color:#f0a07a}html[data-theme=dark] #offBox .offc{background:#3a2420;color:#f3c3ab}html[data-theme=dark] #offBox .offc b{color:#f3c3ab}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="look5">
@@ -309,6 +313,7 @@ button.row:active{background:#f6f3ec}
  <div class="sec">منبهاتي</div>
  <div class="seg" id="myDay" style="margin-bottom:10px"><button type="button" data-o="0" aria-pressed="true">اليوم</button><button type="button" data-o="1">بكرة</button></div>
  <div class="grp" id="myAl"></div>
+ <div id="offBox"></div>
  <p class="note" id="myNote" style="margin:8px 2px 18px"></p>
  <div class="sec">منبهات الجوال</div>
  <div class="setup">
@@ -564,6 +569,12 @@ details.grp summary::-webkit-details-marker{display:none}
  <div class="two"><button class="btn l" type="button" id="auHow">لا، وريني كيف</button><button class="btn k" type="button" id="auYes">إيه شغّلته، كمّل</button></div>
 </div>
 
+<div class="sheet" id="offSheet" role="dialog" aria-modal="true" aria-labelledby="offT">
+ <div class="grab"></div>
+ <div class="shd"><span class="tile" style="background:#fbe7df;color:#c4612b"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H7M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/></svg></span><h3 id="offT">تطفي كل المنبهات؟</h3><p>ما راح يرن ولا منبه، لين ترجّعها بضغطة. إعداداتك تبقى محفوظة مثل ما هي.</p></div>
+ <div class="two"><button class="btn l" type="button" id="offNo">لا، خلها</button><button class="btn k" type="button" id="offYes">إيه، طفّها كلها</button></div>
+</div>
+
 <div class="sheet" id="imSheet" role="dialog" aria-modal="true" aria-labelledby="imT">
  <div class="grab"></div>
  <div class="shd"><span class="tile" style="background:var(--gl);color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></span><h3 id="imT">وصلتك إعدادات جاهزة</h3><p id="imS"></p></div>
@@ -744,8 +755,8 @@ function rows(){
  $('rows').innerHTML=P.map(p=>{
   const x=hmP(TT[p.k],c.tz),tile=`<span class="tile t-${p.k}">${svg(IC[p.k])}</span>`;
   if(p.x)return `<div class="sunl">${svg(IC[p.k])}الشروق ${x.t} ${x.a}</div>`;
-  const a=S.al[p.k],al=(a.on||p.k==='dhuhr')?alOf(p.k):'';
-  return `<div class="row${TT[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,D)}</span>${al||`<span class="sb">${a.on?'':'بدون منبه'}</span>`}</span><span class="tm n">${x.t}<small>${x.a}</small></span></div>`}).join('');
+  const a=S.al[p.k],al=S.allOff?'':(a.on||p.k==='dhuhr')?alOf(p.k):'';
+  return `<div class="row${TT[p.k]<now?' past':''}" data-k="${p.k}" role="button" tabindex="0">${tile}<span class="tx"><span class="nm">${pname(p.k,D)}</span>${al||`<span class="sb">${S.allOff?'المنبهات مطفية':a.on?'':'بدون منبه'}</span>`}</span><span class="tm n">${x.t}<small>${x.a}</small></span></div>`}).join('');
  if(S.hist)lrn();
 }
 function week(){
@@ -789,7 +800,7 @@ function tick(){
   if((now>T.isha)!==!!rows.tmr)rows();
   document.querySelectorAll('#rows .row[data-k]').forEach(r=>{const on=r.dataset.k===nx.k&&dkey(nx.o)===rows.d;r.classList.toggle('next',on);r.classList.toggle('past',(rows.tmr?TM:T)[r.dataset.k]<now);const g=r.querySelector('.tag');if(g)g.remove();if(on)r.querySelector('.nm').insertAdjacentHTML('beforeend','<span class="tag">القادمة</span>')});
   if(tT===null){const a=S.al[nx.k],k2=dkey(nx.o),pl=(plan(2,false)[k2]||{}),nm='• '+pname(nx.k,nx.o),ts=Object.keys(pl).filter(l=>l.startsWith(nm+' ·')||(nx.k==='dhuhr'&&l.startsWith('• قبل الجمعة'))||(nx.k==='fajr'&&l.startsWith('• قبل الشروق'))).map(l=>pl[l]).sort().map(t=>t12(t).replace(/ [صم]$/,''));
-   $('hStat').innerHTML='<button type="button" id="hEdit">'+(ts.length?'منبه '+ts.join(' و '):!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'ما يرن '+(dkey(nx.o)===dkey(day)?'اليوم':'بكرة'):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
+   $('hStat').innerHTML='<button type="button" id="hEdit">'+(S.allOff?'كل المنبهات مطفية':ts.length?'منبه '+ts.join(' و '):!a.on?'بدون منبه · فعّله':(a.wd&&a.wd.includes(wdOf(nx.o)))?'ما يرن '+(dkey(nx.o)===dkey(day)?'اليوم':'بكرة'):ts.length?'منبه '+ts.join(' و '):'المنبه موقوف')+'</button>'}
  }
  const s=Math.max(0,Math.floor((nx.at-now)/1000));
  setN('cH',pad(Math.floor(s/3600)));setN('cM',pad(Math.floor(s%3600/60)));setN('cS',pad(s%60));
@@ -829,7 +840,7 @@ if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
 const stamp=(d,tz)=>dkey(ymd(d,tz))+' '+h24(d,tz);
 function plan(n,raw){const c=city(),out={};
- for(let i=0;i<n;i++){const di=addDay(day,i),t=i?calc(di.y,di.m,di.d,c):T,e={};
+ for(let i=0;i<n;i++){const di=addDay(day,i);if(S.allOff){out[dkey(di)]={};continue}const t=i?calc(di.y,di.m,di.d,c):T,e={};
   const DM=dayMode(di),AL=DM?DM.al:S.al,FR=S.fri||{};
   PR.forEach(p=>{const a=AL[p.k]||S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di),nt=cleanNote(a.note);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+offL(x)+(nt?' · '+nt:'')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});   if(FR.on&&isFri(di))e['• قبل الجمعة · '+FR.before+' د']=stamp(new Date(+t.dhuhr-FR.before*6e4),c.tz);
    if(S.sun&&S.sun.on&&S.sun.before>0)e['• قبل الشروق · '+S.sun.before+' د']=stamp(new Date(+t.sunrise-S.sun.before*6e4),c.tz);
@@ -875,10 +886,16 @@ $('friRow').addEventListener('click',()=>{friUpd();show('fSheet')});
 $('fOffs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.fri={on:true,before:+b.dataset.f};buzz();changed();friUpd()});
 $('homeBtn').addEventListener('click',()=>show('hSheet'));
 let myO=0;
-function myUpd(){
+function offUpd(){const b=$('offBox');if(!b)return;
+ b.innerHTML=S.allOff?'<div class="offc"><b>كل المنبهات مطفية</b><p>ما راح يرن ولا منبه لين ترجّعها.</p><button class="btn k" type="button" id="offBack">رجّع المنبهات</button></div>':'<button class="lrow" type="button" id="offBtn"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H7M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/></svg></span><span class="tx"><b>طفّ كل المنبهات</b><span class="s">ما يرن ولا منبه لين ترجّعها</span></span></button>'}
+function setAllOff(v){S.allOff=v;buzz(20);changed();offUpd();if(S.applied)setTimeout(()=>$('apBtn').click(),150)}
+$('offBox').addEventListener('click',e=>{if(e.target.closest('#offBtn'))show('offSheet');else if(e.target.closest('#offBack'))setAllOff(false)});
+$('offNo').addEventListener('click',()=>hide());
+$('offYes').addEventListener('click',()=>{hide();setAllOff(true)});
+function myUpd(){offUpd();
  const td=dkey(day);Object.keys(S.skip).forEach(k=>{if(k.slice(0,10)<td)delete S.skip[k]});
  const di=addDay(day,myO),dk=dkey(di),e=plan(myO+1,true)[dk]||{},now=new Date(),list=Object.entries(e).filter(([l])=>l!=='• حدّث مواقيت').sort((a,b)=>a[1]<b[1]?-1:1);
- $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span>${past?'<span class="dn2">✓</span>':`<input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}>`}</label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».</span></span></div>';
+ $('myAl').innerHTML=list.length?list.map(([l,t])=>{const off=!!S.skip[dk+'|'+l],past=!myO&&new Date(+T.fajr).getTime()&&t<stamp(now,city().tz);return `<label class="row${past?' past':''}" style="cursor:pointer"><span class="tx"><span class="nm">${esc(l.replace('• ',''))}</span><span class="sb">${past?'رن':off?'مطفي '+(myO?'بكرة':'اليوم')+' بس':'شغّال'}</span></span><span class="tm n">${t12(t)}</span>${past?'<span class="dn2">✓</span>':`<input type="checkbox" class="sw" data-my="${esc(dk+'|'+l)}" ${off?'':'checked'}>`}</label>`}).join(''):'<div class="row"><span class="tx"><span class="sb">'+(S.allOff?'كل المنبهات مطفية.':'ما فيه منبهات مفعّلة. فعّلها من «صلوات اليوم».')+'</span></span></div>';
  $('myNote').innerHTML=S.dirty?'<b style="color:#c4612b">فيه تغييرات ما وصلت جوالك.</b> اضغط «طبّق على جوالي» تحت.':'تطفي منبه هنا يطفيه لهاليوم بس، ويرجع بعدها. وبعد أي تغيير اضغط «طبّق على جوالي».'}
 $('myAl').addEventListener('change',e=>{const k=e.target.dataset.my;if(!k)return;if(e.target.checked)delete S.skip[k];else S.skip[k]=true;
  const d=k.slice(0,10),pk2=LK[k.slice(13).split(' · ')[0]];
@@ -1231,12 +1248,40 @@ const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').repl
 const zEnc=async o=>{const j=JSON.stringify(o);try{const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(st).arrayBuffer());let t='';u8.forEach(x=>t+=String.fromCharCode(x));return 'z'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return 'j'+b64e(o)}};
 const zDec=async t=>{if(t[0]==='j')return b64d(t.slice(1));const bin=atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/'));const u8=Uint8Array.from(bin,c=>c.charCodeAt(0));const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())};
 const FULLK=['city','custom','al','fri','sun','days','modes','mnames','mdays','mode'];
+const u8e=t=>{let b='';new TextEncoder().encode(t).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const u8d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const DMN={m0:'دوام',m1:'إجازة',m2:'سفر'};
+function pTok(a){a=a||{};return (a.on?'':'x')+(+a.off||0)+(a.ex||[]).map(e=>'.'+e).join('')+(a.adj?'a'+a.adj:'')+(a.wd&&a.wd.length?'w'+a.wd.join(''):'')+(a.pause?'p'+a.pause.replace(/-/g,''):'')+(a.note?'n'+u8e(a.note):'')}
+const PTR=/^(x?)(-?\d+)((?:\.\d+)*)(?:a(-?\d+))?(?:w(\d+))?(?:p(\d{8}))?(?:n([\w-]+))?$/;
+function pDec(t){const r=(t||'').match(PTR);if(!r)throw 0;const a={on:!r[1],off:+r[2],ex:r[3]?r[3].slice(1).split('.').map(Number):[]};if(+r[4])a.adj=+r[4];if(r[5])a.wd=r[5].split('').map(Number);if(r[6])a.pause=r[6].slice(0,4)+'-'+r[6].slice(4,6)+'-'+r[6].slice(6);if(r[7])a.note=cleanNote(u8d(r[7]));return a}
+const alTok=(al,fr)=>PR.map(p=>pTok(al[p.k])).join('/')+(fr&&fr.on?'/f'+fr.before:'');
+function cEnc(){const t=[S.city==='custom'&&S.custom?'c'+u8e(JSON.stringify([S.custom.n,S.custom.lat,S.custom.lng,S.custom.tz,S.custom.m])):S.city,...PR.map(p=>pTok(S.al[p.k]))];
+ if(S.fri&&S.fri.on)t.push('f'+S.fri.before);if(S.sun&&S.sun.on)t.push('s'+S.sun.before);
+ MIDS.forEach((m,i)=>{const v=S.modes&&S.modes[m];if(!v)return;t.push('M'+i+(m===S.mode?'':'/'+alTok(v.al,v.fri)))});
+ if(S.mdays&&Object.keys(S.mdays).length)t.push('d'+[0,1,2,3,4,5,6].map(d=>{const x=S.mdays[d];return x?MIDS.indexOf(x):'-'}).join(''));
+ if(S.mode)t.push('m'+MIDS.indexOf(S.mode));
+ if(S.mnames&&JSON.stringify(S.mnames)!==JSON.stringify(DMN))t.push('N'+u8e(MIDS.map(m=>(S.mnames[m]||DMN[m]).replace(/\|/g,'')).join('|')));
+ return t.join('~')}
+function cDec(str){const t=str.split('~');let city=t[0],custom=null;
+ if(city[0]==='c'&&city.length>12){const j=JSON.parse(u8d(city.slice(1)));custom={id:'custom',n:String(j[0]).slice(0,40),lat:+j[1],lng:+j[2],tz:j[3],m:j[4]};if(!(custom.lat>=-65&&custom.lat<=65)||!M[custom.m])throw 0;city='custom'}
+ else if(!C.find(c=>c.id===city))throw 0;
+ const al={};PR.forEach((p,i)=>{al[p.k]=pDec(t[i+1])});
+ const f={city,custom,al,fri:{on:false,before:60},sun:{on:false,before:15},modes:{},mdays:{},mode:''};let mcur=null;
+ t.slice(6).forEach(x=>{const k=x[0],v=x.slice(1);
+  if(k==='f'&&/^\d+$/.test(v))f.fri={on:true,before:+v};
+  else if(k==='s'&&/^\d+$/.test(v))f.sun={on:true,before:+v};
+  else if(k==='M'){const id=MIDS[+v[0]];if(!id)return;if(v.length===1){mcur=id;return}const q=v.slice(2).split('/'),a2={};PR.forEach((p,i)=>{a2[p.k]=pDec(q[i])});const fr=q.slice(5).find(y=>/^f\d+$/.test(y));f.modes[id]={al:a2,fri:fr?{on:true,before:+fr.slice(1)}:{on:false,before:60}}}
+  else if(k==='d'&&/^[0-2-]{7}$/.test(v))v.split('').forEach((c,i)=>{if(c!=='-')f.mdays[i]=MIDS[+c]});
+  else if(k==='m'&&MIDS[+v])f.mode=MIDS[+v];
+  else if(k==='N'){const n=u8d(v).split('|');const o={};MIDS.forEach((m,i)=>{o[m]=String(n[i]||DMN[m]).slice(0,20)});f.mnames=o}});
+ if(mcur)f.modes[mcur]={al:JSON.parse(JSON.stringify(al)),fri:JSON.parse(JSON.stringify(f.fri))};
+ return f}
 $('shBtn').addEventListener('click',async()=>{
  const al={};PR.forEach(p=>{const a=S.al[p.k];al[p.k]={on:a.on,off:a.off,ex:a.ex,adj:a.adj||0}});
  const dm={m0:'دوام',m1:'إجازة',m2:'سفر'};
  const extra=S.city==='custom'||(S.sun&&S.sun.on)||PR.some(p=>{const a=S.al[p.k];return (a.wd&&a.wd.length)||a.pause||a.note})||Object.keys(S.modes||{}).length||Object.keys(S.mdays||{}).length||(S.mode&&S.mode!=='')||JSON.stringify(S.mnames||dm)!==JSON.stringify(dm);
  let h;
- if(extra){const f={};FULLK.forEach(k=>{if(S[k]!==undefined)f[k]=S[k]});h='#f='+await zEnc(f)}
+ if(extra)h='#c='+cEnc();
  else h='#m='+[S.city,...PR.map(p=>{const a=al[p.k];return (a.on?'':'x')+(+a.off||0)+(a.ex||[]).map(e=>'.'+e).join('')+(a.adj?'a'+a.adj:'')}),...(S.fri&&S.fri.on?['f'+S.fri.before]:[])].join('_');
  const u=location.origin+location.pathname+h;
  const tx='إعدادات منبهات الصلاة حقتي في «مواقيت». افتح الرابط واضغط «استخدمها»:';
@@ -1250,8 +1295,9 @@ function showIM(){
  const wn=d=>KL(d);
  $('imL').innerHTML=PR.map(p=>{const a=IM.al&&IM.al[p.k];return `<div class="row"><span class="tx"><span class="nm">${p.n}</span><span class="sb">${!a||!a.on?'بدون منبه':offTxt(+a.off||0)+(a.ex&&a.ex.length?' + داعم بعد '+a.ex.join('، '):'')+(a.wd&&a.wd.length?' · ما يرن أيام '+a.wd.map(d=>WD[d]).join(' و'):'')}</span></span></div>`}).join('')+(IM.fri&&IM.fri.on?`<div class="row"><span class="tx"><span class="nm">الجمعة</span><span class="sb">قبل الصلاة بـ ${IM.fri.before} د</span></span></div>`:'')+(IM.full&&(Object.keys(IM.full.modes||{}).length||Object.keys(IM.full.mdays||{}).length)?`<div class="row"><span class="tx"><span class="nm">الأوضاع</span><span class="sb">${Object.values(IM.full.mnames||{}).join('، ')} مع أيامها</span></span></div>`:'');
  setTimeout(()=>show('imSheet'),400)}
-async function impChk(){const fm=location.hash.match(/#f=([\w.-]+)/),sm=location.hash.match(/#m=([\w.-]+)/),m=location.hash.match(/#s=([\w-]+)/);if(!fm&&!sm&&!m)return;
- try{if(fm){const f=await zDec(fm[1]);if(!f||!f.al)throw 0;IM={city:f.city,custom:f.custom||null,al:f.al,fri:f.fri,full:f}}
+async function impChk(){const cm=location.hash.match(/#c=([\w.~\/-]+)/),fm=location.hash.match(/#f=([\w.-]+)/),sm=location.hash.match(/#m=([\w.-]+)/),m=location.hash.match(/#s=([\w-]+)/);if(!cm&&!fm&&!sm&&!m)return;
+ try{if(cm){const f=cDec(decodeURIComponent(cm[1]));IM={city:f.city,custom:f.custom,al:f.al,fri:f.fri,full:f}}
+ else if(fm){const f=await zDec(fm[1]);if(!f||!f.al)throw 0;IM={city:f.city,custom:f.custom||null,al:f.al,fri:f.fri,full:f}}
  else if(sm){const t=sm[1].split('_'),al={};if(!C.find(c=>c.id===t[0]))throw 0;
   PR.forEach((p,i)=>{const r=(t[i+1]||'').match(/^(x?)(-?\d+)((?:\.\d+)*)(?:a(-?\d+))?$/);if(!r)throw 0;al[p.k]={on:!r[1],off:+r[2],ex:r[3]?r[3].slice(1).split('.').map(Number):[],adj:+(r[4]||0)}});
   const f=t.slice(6).find(x=>/^f\d+$/.test(x));IM={city:t[0],custom:null,al,fri:f?{on:true,before:+f.slice(1)}:{on:false,before:45}}}
@@ -1267,7 +1313,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='58';
+const APPV='59';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
