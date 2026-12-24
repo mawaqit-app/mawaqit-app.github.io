@@ -333,6 +333,7 @@ button.row:active{background:#f6f3ec}
  <div class="grp" style="margin-top:10px">
   <div class="lrow" id="friRow" role="button" tabindex="0"><span class="tile" style="background:#e6f0e9;color:var(--g)"><svg class="i" viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11M9 21v-6h6v6"/></svg></span><span class="tx"><b>منبه الجمعة</b><span class="s" id="friS"></span></span><input type="checkbox" class="sw" id="friOn" aria-label="منبه الجمعة"></div>
   <div class="lrow" id="azRow" role="button" tabindex="0"><span class="tile" style="background:#fdf0dc;color:#b7791f"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span class="tx"><b>منبه الأذكار</b><span class="s" id="azS"></span></span><input type="checkbox" class="sw" id="azOn" aria-label="منبه الأذكار"></div>
+  <div class="lrow" id="muRow" role="button" tabindex="0"><span class="tile" style="background:#e4ecf5;color:#2f5b8c"><svg class="i" viewBox="0 0 24 24"><path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17 17 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M3 3l18 18"/></svg></span><span class="tx"><b>الصامت بعد الأذان</b><span class="s" id="muS"></span></span><input type="checkbox" class="sw" id="muOn" aria-label="الصامت بعد الأذان"></div>
   <button class="lrow" type="button" id="homeBtn"><span class="tile" style="background:#efe7f7;color:#6b3fa0"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 6h4M12 18h.01"/></svg></span><span class="tx"><b>أضفه للشاشة الرئيسية</b><span class="s">يفتح مثل التطبيق بضغطة</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <button class="lrow" type="button" id="calBtn" hidden><span class="tile" style="background:#e2e9f8;color:#2f4f9c"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><span class="tx"><b>منبهات التقويم</b><span class="s">ملف واحد لمدة ٣ أشهر، بدون اختصارات</span></span><svg class="i chev" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
   <button class="lrow" type="button" id="armBtn" hidden><span class="tile" style="background:#fde8dc;color:#c4612b"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg></span><span class="tx"><b id="armT">تنبيه داخل الموقع</b><span class="s" id="armS">يرن وهذي الصفحة مفتوحة</span></span><span class="v" id="armV">تفعيل</span></button>
@@ -645,6 +646,15 @@ details.grp summary::-webkit-details-marker{display:none}
  <p class="note" id="azNote"></p>
  <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
 </div>
+<div class="sheet" id="muSheet" role="dialog" aria-modal="true" aria-labelledby="muT">
+ <div class="grab"></div>
+ <div class="shd"><h3 id="muT">الصامت بعد الأذان</h3><p>بعد الأذان بنص ساعة يتصمت جوالك، ويرجع بعد المدة اللي تختارها</p></div>
+ <div class="pl">كم يقعد صامت؟</div><div class="grp"><div class="opts" id="muOpts"></div><div class="cmin" id="muC" hidden><input type="number" inputmode="numeric" min="1" max="180" id="muI" placeholder="كم دقيقة" aria-label="مدة الصامت بالدقائق"><button type="button" class="btn g" id="muSet">تم</button></div></div>
+ <p class="note" id="muNote"></p>
+ <div class="pl">يحتاج تجهيز مرة وحدة</div>
+ <div class="grp" style="padding:14px;font-size:14px;line-height:1.9" id="muHow"></div>
+ <div class="two" style="grid-template-columns:1fr"><button class="btn k" type="button" data-close>تم</button></div>
+</div>
 <div class="sheet" id="hSheet" role="dialog" aria-modal="true" aria-labelledby="hT">
  <div class="grab"></div>
  <div class="shd"><h3 id="hT">على الشاشة الرئيسية</h3><p>يصير له أيقونة ويفتح مثل التطبيق</p></div>
@@ -691,7 +701,7 @@ const KEY='mawaqit.v1';
 let S={city:'riyadh',custom:null,al:{},days:90};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 PR.forEach(p=>{if(!S.al[p.k])S.al[p.k]={on:false,off:0};if(!Array.isArray(S.al[p.k].ex))S.al[p.k].ex=[]});
-if(!S.fri)S.fri={on:false,before:60}; if(!S.sun)S.sun={on:false,before:15}; if(!S.azk)S.azk={am:{on:false,off:30},pm:{on:false,off:30}}; if(!S.skip)S.skip={};
+if(!S.fri)S.fri={on:false,before:60}; if(!S.sun)S.sun={on:false,before:15}; if(!S.azk)S.azk={am:{on:false,off:30},pm:{on:false,off:30}}; if(!S.skip)S.skip={}; if(!S.mute)S.mute={on:false,after:30,min:20};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const city=()=>S.city==='custom'&&S.custom?S.custom:(C.find(c=>c.id===S.city)||C[0]);
 
@@ -747,7 +757,7 @@ function render(){
  const greg=new Intl.DateTimeFormat('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:c.tz}).format(now);
  $('date').textContent=greg+(hij?' · '+hij:'');
  $('method').textContent='تقويم '+M[c.m].n+' · '+c.n;
- rows();week();iosGuide();friUpd();azUpd();apUpd();myUpd();cur=null;tick();
+ rows();week();iosGuide();friUpd();azUpd();muUpd();apUpd();myUpd();cur=null;tick();
 }
 function rows(){
  if(typeof autoMode==='function'&&S.mnames)autoMode();
@@ -843,7 +853,7 @@ function fillP(){
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
-const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/15f5524a6c8e445ea9ec567fdc8bae60',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d'};
+const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/15f5524a6c8e445ea9ec567fdc8bae60',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d',mute:''};
 const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'أيام '+WD[i],LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
 if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
@@ -854,6 +864,7 @@ function plan(n,raw){const c=city(),out={};
   PR.forEach(p=>{const a=AL[p.k]||S.al[p.k];if(!a.on||(a.pause&&dkey(di)<=a.pause)||(a.wd&&a.wd.includes(wdOf(di))))return;const nm='• '+pname(p.k,di),nt=cleanNote(a.note);[a.off,...a.ex].filter((x,j,A)=>A.indexOf(x)===j).forEach(x=>{e[nm+offL(x)+(nt?' · '+nt:'')]=stamp(new Date(+t[p.k]+x*6e4),c.tz)})});   if(FR.on&&isFri(di))e['• قبل الجمعة · '+FR.before+' د']=stamp(new Date(+t.dhuhr-FR.before*6e4),c.tz);
    if(S.sun&&S.sun.on&&S.sun.before>0)e['• قبل الشروق · '+S.sun.before+' د']=stamp(new Date(+t.sunrise-S.sun.before*6e4),c.tz);
    if(S.azk){const za=S.azk.am,zp=S.azk.pm;if(za.on)e['• أذكار الصباح']=za.at?dkey(di)+' '+za.at:stamp(new Date(+t.fajr+za.off*6e4),c.tz);if(zp.on)e['• أذكار المساء']=zp.at?dkey(di)+' '+zp.at:stamp(new Date(+t.asr+zp.off*6e4),c.tz)}
+  if(S.mute&&S.mute.on&&S.mute.min>0)['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{e['• صامت '+pname(k,di)+' '+S.mute.min+' د']=stamp(new Date(+t[k]+(S.mute.after||30)*6e4),c.tz)});
   if(i===n-1)e['• حدّث مواقيت']=dkey(di)+' 21:00';
   if(!raw)Object.keys(e).forEach(l=>{if(S.skip[dkey(di)+'|'+l])delete e[l]});
   out[dkey(di)]=e}
@@ -912,6 +923,20 @@ $('azRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.pre
  if(b.dataset.o==='t'){box.hidden=false;const inp=$(k==='am'?'azAmI':'azPmI');inp.value=a.at||(k==='am'?'06:00':'16:30');setTimeout(()=>{try{inp.focus();inp.showPicker&&inp.showPicker()}catch(x){}},50);return}
  box.hidden=true;const o=+b.dataset.o;if(o){a.on=true;a.off=o;delete a.at}else a.on=false;buzz();changed();azUpd()}));
 document.querySelectorAll('[data-azt]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.azt,v=$(k==='am'?'azAmI':'azPmI').value;if(!/^\d{2}:\d{2}$/.test(v))return;const a=S.azk[k];a.on=true;a.at=v;$(k==='am'?'azAmT':'azPmT').hidden=true;buzz();changed();azUpd()}));
+const MUO=[10,15,20,30,45,60];
+function muUpd(){const m=S.mute;$('muOn').checked=!!m.on;$('muS').textContent=m.on?'لمدة '+m.min+' د بعد كل صلاة':'مقفل';
+ const cu=m.on&&!MUO.includes(m.min);
+ $('muOpts').innerHTML=`<button type="button" data-mu="0" aria-pressed="${!m.on}">بدون<small class="n">—</small></button>`+MUO.map(o=>`<button type="button" data-mu="${o}" aria-pressed="${m.on&&m.min===o}">${o} د<small class="n">صامت</small></button>`).join('')+`<button type="button" data-mu="c" aria-pressed="${cu}">${cu?m.min+' د':'مدة ثانية'}<small class="n">${cu?'صامت':'اكتبها'}</small></button>`;
+ $('muNote').textContent=m.on?'بعد الأذان بنص ساعة يرن منبه «صامت»، وبعدها يقعد الجوال صامت '+m.min+' دقيقة ويرجع لحاله.':'اختر المدة عشان يتفعّل.';
+ $('muHow').innerHTML='<ol style="margin:0;padding-inline-start:20px">'+(SC.mute?`<li>أضف اختصار <b>MawaqitMute</b>: <a href="${SC.mute}" target="_blank" rel="noopener">إضافة اختصار</a></li>`:'<li>أضف اختصار <b>MawaqitMute</b> (رابطه ينضاف هنا قريب).</li>')+'<li>افتح <b>الاختصارات</b> ← <b>الأتمتة</b> ← <b>+</b>.</li><li>اختر <b>المنبه</b> ← <b>يرن</b> ← <b>أي</b>، ثم <b>تشغيل فوراً</b>.</li><li>اختر الاختصار <b>MawaqitMute</b> ← <b>تم</b>.</li></ol>'}
+$('muOn').addEventListener('click',e=>e.stopPropagation());
+$('muOn').addEventListener('change',e=>{S.mute.on=e.target.checked;buzz();changed();muUpd()});
+$('muRow').addEventListener('click',()=>{muUpd();show('muSheet')});
+$('muRow').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();muUpd();show('muSheet')}});
+$('muOpts').addEventListener('click',e=>{const b=e.target.closest('[data-mu]');if(!b)return;const v=b.dataset.mu;
+ if(v==='c'){$('muC').hidden=false;const i=$('muI');i.value=S.mute.min||'';setTimeout(()=>{try{i.focus()}catch(x){}},50);return}
+ $('muC').hidden=true;const o=+v;if(o){S.mute.on=true;S.mute.min=o}else S.mute.on=false;buzz();changed();muUpd()});
+$('muSet').addEventListener('click',()=>{const n=Math.round(+$('muI').value);if(!(n>=1&&n<=180))return;S.mute.on=true;S.mute.min=n;$('muC').hidden=true;buzz();changed();muUpd()});
 let myO=0;
 function offUpd(){const b=$('offBox');if(!b)return;
  b.innerHTML=S.allOff?'<div class="offc"><b>كل المنبهات مطفية</b><p>ما راح يرن ولا منبه لين ترجّعها.</p><button class="btn k" type="button" id="offBack">رجّع المنبهات</button></div>':'<button class="lrow" type="button" id="offBtn"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 9.3-5M18 8c0 7 3 9 3 9H7M10.3 21a1.94 1.94 0 0 0 3.4 0M3 3l18 18"/></svg></span><span class="tx"><b>طفّ كل المنبهات</b><span class="s">ما يرن ولا منبه لين ترجّعها</span></span></button>'}
@@ -1284,7 +1309,7 @@ const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/
 const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
 const zEnc=async o=>{const j=JSON.stringify(o);try{const st=new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'));const u8=new Uint8Array(await new Response(st).arrayBuffer());let t='';u8.forEach(x=>t+=String.fromCharCode(x));return 'z'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return 'j'+b64e(o)}};
 const zDec=async t=>{if(t[0]==='j')return b64d(t.slice(1));const bin=atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/'));const u8=Uint8Array.from(bin,c=>c.charCodeAt(0));const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(st).text())};
-const FULLK=['city','custom','al','fri','sun','azk','days','modes','mnames','mdays','mode'];
+const FULLK=['city','custom','al','fri','sun','azk','mute','days','modes','mnames','mdays','mode'];
 const u8e=t=>{let b='';new TextEncoder().encode(t).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const u8d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 const DMN={m0:'دوام',m1:'إجازة',m2:'سفر'};
@@ -1293,7 +1318,7 @@ const PTR=/^(x?)(-?\d+)((?:\.\d+)*)(?:a(-?\d+))?(?:w(\d+))?(?:p(\d{8}))?(?:n([\w
 function pDec(t){const r=(t||'').match(PTR);if(!r)throw 0;const a={on:!r[1],off:+r[2],ex:r[3]?r[3].slice(1).split('.').map(Number):[]};if(+r[4])a.adj=+r[4];if(r[5])a.wd=r[5].split('').map(Number);if(r[6])a.pause=r[6].slice(0,4)+'-'+r[6].slice(4,6)+'-'+r[6].slice(6);if(r[7])a.note=cleanNote(u8d(r[7]));return a}
 const alTok=(al,fr)=>PR.map(p=>pTok(al[p.k])).join('/')+(fr&&fr.on?'/f'+fr.before:'');
 function cEnc(){const t=[S.city==='custom'&&S.custom?'c'+u8e(JSON.stringify([S.custom.n,S.custom.lat,S.custom.lng,S.custom.tz,S.custom.m])):S.city,...PR.map(p=>pTok(S.al[p.k]))];
- if(S.fri&&S.fri.on)t.push('f'+S.fri.before);if(S.sun&&S.sun.on)t.push('s'+S.sun.before);if(S.azk&&(S.azk.am.on||S.azk.pm.on)){const zt=a=>a.on?(a.at?'t'+a.at.replace(':',''):a.off):'x';t.push('z'+zt(S.azk.am)+'.'+zt(S.azk.pm))}
+ if(S.fri&&S.fri.on)t.push('f'+S.fri.before);if(S.sun&&S.sun.on)t.push('s'+S.sun.before);if(S.azk&&(S.azk.am.on||S.azk.pm.on)){const zt=a=>a.on?(a.at?'t'+a.at.replace(':',''):a.off):'x';t.push('z'+zt(S.azk.am)+'.'+zt(S.azk.pm))}if(S.mute&&S.mute.on)t.push('q'+S.mute.min);
  MIDS.forEach((m,i)=>{const v=S.modes&&S.modes[m];if(!v)return;t.push('M'+i+(m===S.mode?'':'/'+alTok(v.al,v.fri)))});
  if(S.mdays&&Object.keys(S.mdays).length)t.push('d'+[0,1,2,3,4,5,6].map(d=>{const x=S.mdays[d];return x?MIDS.indexOf(x):'-'}).join(''));
  if(S.mode)t.push('m'+MIDS.indexOf(S.mode));
@@ -1308,6 +1333,7 @@ function cDec(str){const t=str.split('~');let city=t[0],custom=null;
   if(k==='f'&&/^\d+$/.test(v))f.fri={on:true,before:+v};
   else if(k==='s'&&/^\d+$/.test(v))f.sun={on:true,before:+v};
   else if(k==='z'&&/^(\d+|x|t\d{4})\.(\d+|x|t\d{4})$/.test(v)){const zd=q=>q==='x'?{on:false,off:30}:q[0]==='t'?{on:true,off:30,at:q.slice(1,3)+':'+q.slice(3)}:{on:true,off:Math.min(+q,180)};const [a,b]=v.split('.');f.azk={am:zd(a),pm:zd(b)}}
+  else if(k==='q'&&/^\d+$/.test(v))f.mute={on:true,after:30,min:Math.min(Math.max(+v,1),180)};
   else if(k==='M'){const id=MIDS[+v[0]];if(!id)return;if(v.length===1){mcur=id;return}const q=v.slice(2).split('/'),a2={};PR.forEach((p,i)=>{a2[p.k]=pDec(q[i])});const fr=q.slice(5).find(y=>/^f\d+$/.test(y));f.modes[id]={al:a2,fri:fr?{on:true,before:+fr.slice(1)}:{on:false,before:60}}}
   else if(k==='d'&&/^[0-2-]{7}$/.test(v))v.split('').forEach((c,i)=>{if(c!=='-')f.mdays[i]=MIDS[+c]});
   else if(k==='m'&&MIDS[+v])f.mode=MIDS[+v];
@@ -1317,7 +1343,7 @@ function cDec(str){const t=str.split('~');let city=t[0],custom=null;
 $('shBtn').addEventListener('click',async()=>{
  const al={};PR.forEach(p=>{const a=S.al[p.k];al[p.k]={on:a.on,off:a.off,ex:a.ex,adj:a.adj||0}});
  const dm={m0:'دوام',m1:'إجازة',m2:'سفر'};
- const extra=S.city==='custom'||(S.sun&&S.sun.on)||(S.azk&&(S.azk.am.on||S.azk.pm.on))||PR.some(p=>{const a=S.al[p.k];return (a.wd&&a.wd.length)||a.pause||a.note})||Object.keys(S.modes||{}).length||Object.keys(S.mdays||{}).length||(S.mode&&S.mode!=='')||JSON.stringify(S.mnames||dm)!==JSON.stringify(dm);
+ const extra=S.city==='custom'||(S.sun&&S.sun.on)||(S.mute&&S.mute.on)||(S.azk&&(S.azk.am.on||S.azk.pm.on))||PR.some(p=>{const a=S.al[p.k];return (a.wd&&a.wd.length)||a.pause||a.note})||Object.keys(S.modes||{}).length||Object.keys(S.mdays||{}).length||(S.mode&&S.mode!=='')||JSON.stringify(S.mnames||dm)!==JSON.stringify(dm);
  let h;
  if(extra)h='#c='+cEnc();
  else h='#m='+[S.city,...PR.map(p=>{const a=al[p.k];return (a.on?'':'x')+(+a.off||0)+(a.ex||[]).map(e=>'.'+e).join('')+(a.adj?'a'+a.adj:'')}),...(S.fri&&S.fri.on?['f'+S.fri.before]:[])].join('_');
@@ -1351,7 +1377,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='63';
+const APPV='64';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
