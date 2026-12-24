@@ -853,7 +853,7 @@ function fillP(){
 function h24(d,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:tz}).format(d)}
 function xLink(t){$('xGo').href='shortcuts://run-shortcut?name='+encodeURIComponent('MawaqitAlarm')+'&input=text&text='+encodeURIComponent(t)}
 function fillX(){const c=city();$('xOffs').innerHTML=[5,10,20,30].map(o=>`<button type="button" data-x="${o}">+${o} د<small class="n">${hm(new Date(+T[pk]+o*60000),c.tz)}</small></button>`).join('');const t=h24(new Date(+T[pk]+10*60000),c.tz);$('xTime').value=t;xLink(t)}
-const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/15f5524a6c8e445ea9ec567fdc8bae60',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d',mute:''};
+const SC={main:'https://www.icloud.com/shortcuts/7155961064fc4a2e9256a81f8a8e2b1a',save:'https://www.icloud.com/shortcuts/15f5524a6c8e445ea9ec567fdc8bae60',alarm:'https://www.icloud.com/shortcuts/003b633ff9d7464babdac59cf84fb95d',mute:'https://www.icloud.com/shortcuts/bc2322ac10814aaa9a9e8e4f135bb325',muteAuto:'https://www.icloud.com/shortcuts/7a5e310f26734315bfdea2df1274cc88'};
 const WD=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],wdOf=o=>new Date(Date.UTC(o.y,o.m-1,o.d)).getUTCDay(),KL=i=>'أيام '+WD[i],LK={'الفجر':'fajr','الظهر':'dhuhr','الجمعة':'dhuhr','العصر':'asr','المغرب':'maghrib','العشاء':'isha'};
 if(!S.hist)S.hist={};if(!S.nos)S.nos={};
 const DAYS=45,OFFX=[5,10,15,20,30,45],dkey=o=>o.y+'-'+pad(o.m)+'-'+pad(o.d);
@@ -928,7 +928,7 @@ function muUpd(){const m=S.mute;$('muOn').checked=!!m.on;$('muS').textContent=m.
  const cu=m.on&&!MUO.includes(m.min);
  $('muOpts').innerHTML=`<button type="button" data-mu="0" aria-pressed="${!m.on}">بدون<small class="n">—</small></button>`+MUO.map(o=>`<button type="button" data-mu="${o}" aria-pressed="${m.on&&m.min===o}">${o} د<small class="n">صامت</small></button>`).join('')+`<button type="button" data-mu="c" aria-pressed="${cu}">${cu?m.min+' د':'مدة ثانية'}<small class="n">${cu?'صامت':'اكتبها'}</small></button>`;
  $('muNote').textContent=m.on?'بعد الأذان بنص ساعة يرن منبه «صامت»، وبعدها يقعد الجوال صامت '+m.min+' دقيقة ويرجع لحاله.':'اختر المدة عشان يتفعّل.';
- $('muHow').innerHTML='<ol style="margin:0;padding-inline-start:20px">'+(SC.mute?`<li>أضف اختصار <b>MawaqitMute</b>: <a href="${SC.mute}" target="_blank" rel="noopener">إضافة اختصار</a></li>`:'<li>أضف اختصار <b>MawaqitMute</b> (رابطه ينضاف هنا قريب).</li>')+'<li>افتح <b>الاختصارات</b> ← <b>الأتمتة</b> ← <b>+</b>.</li><li>اختر <b>المنبه</b> ← <b>يرن</b> ← <b>أي</b>، ثم <b>تشغيل فوراً</b>.</li><li>اختر الاختصار <b>MawaqitMute</b> ← <b>تم</b>.</li></ol>'}
+ $('muHow').innerHTML='<ol style="margin:0;padding-inline-start:20px">'+`<li>أضف اختصار <b>MawaqitMute</b>: <a href="${SC.mute}" target="_blank" rel="noopener">إضافة اختصار</a></li><li>أضف اختصار <b>صامت بعد الإقامة</b>: <a href="${SC.muteAuto}" target="_blank" rel="noopener">إضافة اختصار</a></li><li>افتح <b>صامت بعد الإقامة</b> وتأكد إن فوق مكتوب <b>«عند انطلاق أي إنذار»</b>، و<b>«التحكم التلقائي»</b> مفعّل.</li>`+'</ol>'}
 $('muOn').addEventListener('click',e=>e.stopPropagation());
 $('muOn').addEventListener('change',e=>{S.mute.on=e.target.checked;buzz();changed();muUpd()});
 $('muRow').addEventListener('click',()=>{muUpd();show('muSheet')});
@@ -1377,7 +1377,7 @@ $('imOk').addEventListener('click',()=>{if(!IM)return;
 
 }
 /* auto-update: when a newer copy is published, load it */
-const APPV='64';
+const APPV='65';
 async function chkUp(){
  try{
   const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
